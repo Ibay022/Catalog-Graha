@@ -1055,14 +1055,21 @@ function checkoutWhatsApp() {
   google.script.run
     .withSuccessHandler(function (res) {
       showLoading(false);
-      if (res.success) {
+           if (res.success) {
         closeCartModal();
 
-        // Semua angka diambil dari server supaya sama dengan yang tercatat di spreadsheet
+        // Rincian item dibuat dari keranjang supaya varian ikut tampil
+        const detailLines = Object.values(cart).map(function (item, i) {
+          const varian = item.varian ? ' (' + item.varian + ')' : '';
+          return (i + 1) + '. ' + item.nama + varian + ' x' + item.qty +
+                 ' = ' + rp(item.qty * hargaJual(item));
+        }).join('\n');
+
+        // Total & voucher tetap diambil dari server supaya sama dengan spreadsheet
         let waText = 'Halo Admin Laras Satwa Graha,\n\nSaya ingin memesan produk:\n*ID Order:* ' + res.idOrder +
           '\n*Nama:* ' + nama + '\n*Metode:* ' + metode + '\n*Alamat:* ' + alamat +
-          '\n\n*Rincian Belanja:*\n' + res.detailText +
-          '\n*Subtotal:* ' + rp(res.subtotal);
+          '\n\n*Rincian Belanja:*\n' + detailLines +
+          '\n\n*Subtotal:* ' + rp(res.subtotal);
         if (res.potongan > 0) {
           waText += '\n*Voucher ' + res.kodeVoucher + ':* - ' + rp(res.potongan);
         }
