@@ -20,9 +20,31 @@
     }
   </script>
   <style>
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  </style>
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Layout desktop: sidebar & judul halaman diam, hanya isi yang scroll */
+  @media (min-width: 768px) {
+    #appContainer { height: 100vh; overflow: hidden; }
+    #appContainer > aside { height: 100vh; overflow-y: auto; }
+    #appContainer > main { height: 100vh; overflow-y: auto; padding-top: 0; }
+
+    /* Judul + tombol di atas tiap tab ikut menempel */
+    .tab-content > div:first-child {
+      position: sticky; top: 0; z-index: 20;
+      background: #f9fafb;
+      padding-top: 2rem; padding-bottom: .75rem;
+    }
+
+    /* Tabel scroll sendiri, header kolom (Divisi, Nama Layanan, dst) ikut menempel */
+    main .overflow-x-auto { max-height: calc(100vh - 12rem); overflow: auto; }
+    main .overflow-x-auto thead th {
+      position: sticky; top: 0; z-index: 10;
+      background: #f9fafb;
+      box-shadow: inset 0 -1px 0 #e5e7eb;
+    }
+  }
+</style>
 </head>
 <body class="bg-gray-50 text-gray-800 font-sans antialiased">
 
