@@ -710,6 +710,10 @@ function showLoading(show, text) {
 
 // ===== NAVIGASI =====
 function openBooking(divisi) {
+  if (divisi === 'Grooming') {
+    window.location.href = 'grooming.html';
+    return;
+  }
   switchDivisi(divisi);
   switchPage('booking');
   window.scrollTo({ top: 0, behavior: 'smooth' });
