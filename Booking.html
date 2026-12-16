@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Grooming | Laras Satwa Graha</title>
+  <link rel="icon" type="image/png" href="../Logo3.png">
+  <meta property="og:title" content="Booking Grooming | Laras Satwa Graha">
+  <meta property="og:description" content="Atur jadwal grooming anabul Anda tanpa antre.">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Jembatan GitHub Pages -> Google Apps Script (sama dengan Index.html) -->
+  <script src="../api.js"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: {
+      brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 900: '#1e3a8a' }
+    } } } }
+  </script>
+  <style>
+    @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .pet-card { animation: pop .25s ease-out both; }
+    @media (prefers-reduced-motion: reduce) { .pet-card { animation: none; } }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans pb-10 antialiased">
+
+  <!-- Loading -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-white/90 z-50 flex flex-col items-center justify-center">
+    <i class="fa-solid fa-circle-notch fa-spin text-3xl text-brand-600"></i>
+    <p id="loadingText" class="mt-3 text-xs font-semibold text-gray-600">Memuat layanan grooming...</p>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white border-b border-gray-100 sticky top-0 z-40">
+    <div class="max-w-md md:max-w-xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-2.5 min-w-0">
+        <img src="../Logo3.png" class="w-10 h-10 object-contain rounded-xl" alt="Logo Laras Satwa Graha">
+        <div>
+          <h1 class="font-bold text-sm text-gray-900 leading-tight">Laras Satwa Graha</h1>
+          <p class="text-[10px] text-gray-500">Booking Grooming</p>
+        </div>
+      </div>
+      <a href="../" class="text-xs font-semibold text-brand-600 hover:text-brand-700"><i class="fa-solid fa-arrow-left mr-1"></i>Beranda</a>
+    </div>
+  </header>
+
+  <main class="max-w-md md:max-w-xl mx-auto px-4 pt-5">
+    <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+      <h2 class="font-bold text-sm text-gray-900 border-b border-gray-100 pb-2">Formulir Jadwal Kedatangan</h2>
+
+      <div class="space-y-3 text-xs">
+        <!-- Data pemilik -->
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-gray-600 mb-1" for="bkgNama">Nama Pemilik</label>
+            <input type="text" id="bkgNama" placeholder="Nama Anda" autocomplete="name" class="w-full px-3 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-600 mb-1" for="bkgWa">No. WhatsApp</label>
+            <input type="tel" id="bkgWa" placeholder="08123456789" autocomplete="tel" class="w-full px-3 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-gray-600 mb-1" for="bkgTanggal">Tanggal Kedatangan</label>
+            <input type="date" id="bkgTanggal" class="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-600 mb-1" for="bkgOpsiAntar">Opsi Antar-Jemput</label>
+            <select id="bkgOpsiAntar" class="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="Datang Langsung ke Toko">Datang ke Toko</option>
+              <option value="Antar-Jemput Petshop">Antar-Jemput (+Ongkir)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Daftar hewan -->
+        <div class="pt-1">
+          <p class="font-bold text-gray-900 text-xs mb-2"><i class="fa-solid fa-paw text-brand-500 mr-1"></i> Data Hewan &amp; Layanan</p>
+          <div id="petList" class="space-y-3"></div>
+          <button type="button" onclick="addPet()" class="mt-3 w-full border-2 border-dashed border-brand-500 text-brand-600 hover:bg-brand-50 font-semibold py-2.5 rounded-xl transition">
+            <i class="fa-solid fa-plus mr-1"></i> Tambah Hewan Lain
+          </button>
+        </div>
+
+        <!-- Ringkasan -->
+        <div class="flex items-center justify-between bg-gray-50 rounded-xl px-3 py-2.5 border border-gray-100">
+          <span class="text-gray-600 font-semibold"><span id="petCount">1</span> hewan &middot; estimasi total</span>
+          <span id="totalHarga" class="font-bold text-gray-900 text-sm">Rp 0</span>
+        </div>
+
+        <button type="button" onclick="submitBookingProcess()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3 rounded-xl shadow-sm transition text-xs uppercase tracking-wider">
+          Konfirmasi Booking Sekarang
+        </button>
+      </div>
+    </div>
+  </main>
+
+<script>
+let layananGrooming = [];
+let waAdmin = "6281380802098";
+let petSeq = 0;
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function rp(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
+function showLoading(show, text) {
+  document.getElementById('loadingText').innerText = text || 'Memuat...';
+  document.getElementById('loadingOverlay').classList.toggle('hidden', !show);
+}
+const INPUT_CLS = 'w-full px-3 py-2 rounded-lg border border-gray-200 bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none';
+
+window.onload = function () {
+  const today = new Date();
+  const iso = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+  const d = document.getElementById('bkgTanggal');
+  d.min = iso; d.value = iso;
+
+  google.script.run
+    .withSuccessHandler(function (res) {
+      layananGrooming = (res.layanan || []).filter(function (s) { return s.divisi === 'Grooming'; });
+      if (res.waAdmin) waAdmin = res.waAdmin;
+      showLoading(false);
+      addPet();
+    })
+    .withFailureHandler(function (err) {
+      showLoading(false);
+      alert('Gagal memuat layanan: ' + err.message);
+    })
+    .getPublicCatalogData();
+};
+
+// ===== HEWAN (bisa lebih dari satu) =====
+function layananOptions() {
+  if (!layananGrooming.length) return '<option value="">Belum ada layanan grooming</option>';
+  return '<option value="">-- Pilih layanan --</option>' + layananGrooming.map(function (s) {
+    return '<option value="' + esc(s.id) + '">' + esc(s.nama) + ' (' + rp(s.harga) + ')</option>';
+  }).join('');
+}
+
+function addPet() {
+  petSeq++;
+  const id = petSeq;
+  const wrap = document.createElement('div');
+  wrap.className = 'pet-card rounded-xl border border-gray-200 bg-gray-50/60 p-3 space-y-2.5';
+  wrap.dataset.pet = id;
+  wrap.innerHTML =
+    '<div class="flex items-center justify-between">' +
+      '<span class="pet-title font-bold text-gray-800"></span>' +
+      '<button type="button" class="btn-del text-red-500 hover:text-red-700 font-semibold" onclick="removePet(' + id + ')"><i class="fa-solid fa-trash-can mr-1"></i>Hapus</button>' +
+    '</div>' +
+    '<div class="grid grid-cols-2 gap-2">' +
+      '<div><label class="block font-semibold text-gray-600 mb-1">Nama Hewan</label>' +
+        '<input type="text" class="pet-nama ' + INPUT_CLS + '" placeholder="Misal: Miko"></div>' +
+      '<div><label class="block font-semibold text-gray-600 mb-1">Jenis Hewan</label>' +
+        '<select class="pet-jenis ' + INPUT_CLS + '"><option value="Kucing">Kucing</option><option value="Anjing">Anjing</option><option value="Lainnya">Lainnya</option></select></div>' +
+    '</div>' +
+    '<div><label class="block font-semibold text-gray-600 mb-1">Layanan Dipilih</label>' +
+      '<select class="pet-layanan ' + INPUT_CLS + '" onchange="updateTotal()">' + layananOptions() + '</select></div>';
+  document.getElementById('petList').appendChild(wrap);
+  renumberPets();
+  updateTotal();
+  if (petSeq > 1) wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function removePet(id) {
+  const cards = document.querySelectorAll('#petList [data-pet]');
+  if (cards.length <= 1) { alert('Minimal harus ada 1 hewan.'); return; }
+  const el = document.querySelector('#petList [data-pet="' + id + '"]');
+  if (el) el.remove();
+  renumberPets();
+  updateTotal();
+}
+
+function renumberPets() {
+  const cards = document.querySelectorAll('#petList [data-pet]');
+  cards.forEach(function (c, i) {
+    c.querySelector('.pet-title').textContent = 'Hewan ' + (i + 1);
+    c.querySelector('.btn-del').classList.toggle('hidden', cards.length === 1);
+  });
+  document.getElementById('petCount').textContent = cards.length;
+}
+
+function findLayanan(id) {
+  return layananGrooming.find(function (s) { return String(s.id) === String(id); });
+}
+
+function updateTotal() {
+  let total = 0;
+  document.querySelectorAll('#petList [data-pet]').forEach(function (c) {
+    const s = findLayanan(c.querySelector('.pet-layanan').value);
+    if (s) total += Number(s.harga) || 0;
+  });
+  document.getElementById('totalHarga').textContent = rp(total);
+}
+
+// ===== KIRIM BOOKING =====
+function submitBookingProcess() {
+  const namaPemilik = document.getElementById('bkgNama').value.trim();
+  const wa = document.getElementById('bkgWa').value.trim();
+  const tanggal = document.getElementById('bkgTanggal').value;
+  const opsiAntar = document.getElementById('bkgOpsiAntar').value;
+
+  if (!namaPemilik || !wa || !tanggal) { alert('Mohon lengkapi data pemilik, WhatsApp, dan tanggal!'); return; }
+
+  const hewan = [];
+  const cards = document.querySelectorAll('#petList [data-pet]');
+  for (let i = 0; i < cards.length; i++) {
+    const c = cards[i];
+    const nama = c.querySelector('.pet-nama').value.trim();
+    const jenis = c.querySelector('.pet-jenis').value;
+    const s = findLayanan(c.querySelector('.pet-layanan').value);
+    if (!nama) { alert('Nama hewan ke-' + (i + 1) + ' belum diisi!'); c.querySelector('.pet-nama').focus(); return; }
+    if (!s) { alert('Pilih layanan untuk ' + nama + '!'); c.querySelector('.pet-layanan').focus(); return; }
+    hewan.push({ namaHewan: nama, jenisHewan: jenis, layananId: s.id, layanan: s.nama, harga: Number(s.harga) || 0 });
+  }
+
+  showLoading(true, 'Menyimpan jadwal booking...');
+  google.script.run
+    .withSuccessHandler(function (res) {
+      showLoading(false);
+      if (!res.success) { alert('Gagal booking: ' + res.message); return; }
+
+      let total = 0;
+      const daftar = hewan.map(function (h, i) {
+        total += h.harga;
+        return (i + 1) + '. ' + h.namaHewan + ' (' + h.jenisHewan + ') - ' + h.layanan + ' (' + rp(h.harga) + ')';
+      }).join('\n');
+      const waText = 'Halo Admin Laras Satwa Graha,\n\nSaya ingin konfirmasi booking grooming:' +
+        '\n*ID Booking:* ' + res.ids.join(', ') +
+        '\n*Nama Pemilik:* ' + namaPemilik +
+        '\n*Tanggal Kedatangan:* ' + tanggal +
+        '\n*Opsi:* ' + opsiAntar +
+        '\n\n*Daftar Hewan:*\n' + daftar +
+        '\n\n*Estimasi Total:* ' + rp(total) +
+        '\n\nMohon bantuannya untuk konfirmasi jadwal, terima kasih!';
+      alert('Booking berhasil dicatatkan! Mengalihkan ke WhatsApp admin...');
+      window.location.href = 'https://wa.me/' + waAdmin + '?text=' + encodeURIComponent(waText);
+    })
+    .withFailureHandler(function (err) {
+      showLoading(false);
+      alert('Kesalahan sistem: ' + err.message);
+    })
+    .submitBookingMulti({
+      namaPemilik: namaPemilik,
+      wa: wa,
+      tanggal: tanggal,
+      jam: '-',
+      opsiAntar: opsiAntar,
+      hewan: hewan
+    });
+}
+</script>
+</body>
+</html>
