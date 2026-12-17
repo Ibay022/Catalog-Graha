@@ -1648,6 +1648,7 @@
 <div id="listAnabul" class="grid gap-2"></div><button type="button" onclick="tambahAnabul()" class="border border-dashed border-brand-500 text-brand-600 rounded-xl py-2 text-sm font-semibold">+ Tambah anabul</button>
 <button class="bg-brand-500 text-white rounded-xl py-2 text-sm font-semibold">Simpan booking</button><button type="button" onclick="bkModal.classList.add('hidden')" class="text-sm text-gray-500">Batal</button></form></div>
 <div id="custModal" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-3"><form id="custForm" onsubmit="simpanCust(event)" class="bg-white rounded-2xl p-5 w-full max-w-md grid gap-2"><h3 class="font-bold">Data customer</h3><input name="nama" placeholder="Nama owner" aria-label="Nama owner" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"><input name="wa" placeholder="No. telp / WA" aria-label="No. telp / WA" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"><input name="alamat" placeholder="Alamat" aria-label="Alamat"  class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"><input name="hewan" placeholder="Nama anabul (pisahkan dengan koma)" aria-label="Nama anabul (pisahkan dengan koma)"  class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"><button class="bg-brand-500 text-white rounded-xl py-2 text-sm font-semibold">Simpan</button><button type="button" onclick="custModal.classList.add('hidden')" class="text-sm text-gray-500">Batal</button></form></div>
+<div id="custPopup" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-3" onclick="if(event.target===this)tutupCust()"><div class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-xl"><div class="p-5 pb-3 flex items-start justify-between gap-3"><div id="cpHead" class="min-w-0"></div><button onclick="tutupCust()" aria-label="Tutup" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button></div><div id="cpStat" class="px-5 grid grid-cols-3 gap-2"></div><div id="cpTabs" class="px-5 mt-3 flex border-b border-gray-200"></div><div id="cpBody" class="p-5 overflow-y-auto flex-1"></div></div></div>
 <template id="tplAnabul"><fieldset class="anabul border border-gray-200 rounded-xl p-3 grid grid-cols-2 gap-2"><input data-k="namaHewan" type="text" placeholder="Nama anabul" aria-label="Nama anabul" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><select data-k="jenisHewan" required aria-label="Jenis" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><option value="">Jenis</option><option>Kucing</option><option>Anjing</option><option>Lainnya</option></select><input data-k="usia" type="text" placeholder="Usia (mis. 2 tahun)" aria-label="Usia (mis. 2 tahun)" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input data-k="berat" type="number" placeholder="Berat badan (kg)" aria-label="Berat badan (kg)" required min="0" step="0.1" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input data-k="ras" type="text" placeholder="Ras" aria-label="Ras" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><select data-k="vaksin" required aria-label="Status vaksin" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><option value="">Status vaksin</option><option>Sudah lengkap</option><option>Belum lengkap</option><option>Belum vaksin</option></select><select data-k="layanan" required aria-label="Layanan" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"></select><button type="button" onclick="this.closest('.anabul').remove()" class="hapus text-sm text-red-600">Hapus anabul</button></fieldset></template>
 <div id="dtModal" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-3"><div id="dtBody" class="bg-white rounded-2xl p-5 w-full max-w-md max-h-[90vh] overflow-y-auto text-sm"></div></div>
 <script>
@@ -1694,17 +1695,60 @@ function renderRingkasan(){
 
 let master=[];
 const owner=()=>/\(owner\)/i.test($('adminRoleDisplay').textContent);
-function muatMaster(){try{google.script.run.withSuccessHandler(r=>{if(r&&r.customers){master=r.customers;renderCustomer();}}).withFailureHandler(()=>{}).getCustomers();}catch(e){}}
-function renderCustomer(){
+function muatMaster(){try{google.script.run.withSuccessHandler(r=>{if(r&&r.customers){master=r.customers;renderCustomer();syncMaster();}}).withFailureHandler(()=>{}).getCustomers();}catch(e){}}
+
+/* Master data = sumber utama. Nomor HP yang sudah ada di master TIDAK diubah oleh booking/order baru.
+   Nomor HP baru (belum ada di master) diambil dari transaksi pertamanya, lalu disimpan otomatis ke master. */
+function bangunCust(){
   const map={};
-  const get=(no,nama)=>map[waNumber(no)]||(map[waNumber(no)]={nama,no,alamat:'',pet:new Set(),bk:[],od:[],total:0});
-  globalData.booking.forEach(b=>{const c=get(b.No_WA,b.Nama_Pemilik);c.pet.add(b.Nama_Hewan);c.alamat=b.Alamat||c.alamat;c.bk.push(b);if(b.Status==='Selesai')c.total+=harga(b);});
-  globalData.pesanan.forEach(p=>{const c=get(p.No_WA,p.Nama_Pelanggan);c.od.push(p);if(p.Status==='Selesai')c.total+=Number(p.Total_Harga||0);});
-  master.forEach(m=>{if(m.dihapus){delete map[waNumber(m.wa)];return;}const c=get(m.wa,m.nama);c.nama=m.nama;c.alamat=m.alamat;c.pet=new Set(String(m.hewan||'').split(',').map(x=>x.trim()).filter(Boolean));});
+  const ambil=no=>{const k=waNumber(no);return k?(map[k]||(map[k]={nama:'',no,alamat:'',pet:new Set(),bk:[],od:[],total:0,awal:null})):null;};
+  const awal=(c,t,nama,alamat,hewan)=>{
+    if(c.awal===null||t<c.awal){c.awal=t;c.nama=nama||c.nama;c.alamat=alamat||'';c.pet=new Set(hewan?[hewan]:[]);}
+    else if(t===c.awal&&hewan)c.pet.add(hewan);
+    if(!c.nama&&nama)c.nama=nama;
+  };
+  globalData.booking.forEach(x=>{const c=ambil(x.No_WA);if(!c)return;c.bk.push(x);awal(c,tglKey(x.Timestamp||x.Tanggal),x.Nama_Pemilik,x.Alamat,x.Nama_Hewan);});
+  globalData.pesanan.forEach(x=>{const c=ambil(x.No_WA);if(!c)return;c.od.push(x);awal(c,tglKey(x.Timestamp),x.Nama_Pelanggan,x.Alamat||'','');});
+  const ada=new Set(), hapus=new Set();
+  master.forEach(m=>{
+    const k=waNumber(m.wa); if(!k)return;
+    if(m.dihapus){hapus.add(k);ada.delete(k);return;}
+    hapus.delete(k);ada.add(k);
+    const c=map[k]||(map[k]={nama:'',no:m.wa,alamat:'',pet:new Set(),bk:[],od:[],total:0,awal:null});
+    c.nama=m.nama;c.no=m.wa;c.alamat=m.alamat;
+    c.pet=new Set(String(m.hewan||'').split(',').map(x=>x.trim()).filter(Boolean));
+  });
+  hapus.forEach(k=>delete map[k]);
+  const list=Object.entries(map).map(([k,c])=>{
+    c.total=0;
+    c.bk.forEach(x=>{if(x.Status==='Selesai')c.total+=harga(x);});
+    c.od.forEach(x=>{if(x.Status==='Selesai')c.total+=Number(x.Total_Harga||0);});
+    c.bk.sort((p,q)=>tglKey(q.Tanggal).localeCompare(tglKey(p.Tanggal))||String(q.Jam||'').localeCompare(String(p.Jam||'')));
+    c.od.sort((p,q)=>String(tglKey(q.Timestamp)).localeCompare(tglKey(p.Timestamp)));
+    c.baru=!ada.has(k);
+    return c;
+  });
+  return list;
+}
+const sudahSync=new Set(); let sedangSync=false;
+function syncMaster(){
+  if(sedangSync)return;
+  const baru=bangunCust().filter(c=>c.baru&&c.nama&&!sudahSync.has(waNumber(c.no)));
+  if(!baru.length)return;
+  sedangSync=true;
+  const lanjut=()=>{
+    const c=baru.shift();
+    if(!c){sedangSync=false;muatMaster();return;}
+    sudahSync.add(waNumber(c.no));
+    try{google.script.run.withSuccessHandler(lanjut).withFailureHandler(lanjut).saveCustomer({nama:c.nama,wa:c.no,alamat:c.alamat,hewan:[...c.pet].join(', ')});}catch(e){lanjut();}
+  };
+  lanjut();
+}
+function renderCustomer(){
   const q=$('cariCust').value.toLowerCase(), boleh=owner();
   $('btnCust').hidden=!boleh;
-  custList=Object.values(map).filter(c=>(c.nama+' '+c.no+' '+[...c.pet]).toLowerCase().includes(q)).sort((a,b)=>b.total-a.total);
-  $('custBody').innerHTML=custList.map((c,i)=>row([`<b>${esc(c.nama)}</b><br>${esc(c.no)}<br><span class="text-gray-500">${esc(c.alamat)}</span>`,esc([...c.pet].join(', ')||'-'),c.bk.length,c.od.length,rp(c.total),boleh?`<button onclick="event.stopPropagation();formCust(${i})" class="text-brand-600 mr-3">Edit</button><button onclick="event.stopPropagation();hapusCust(${i})" class="text-red-600">Hapus</button>`:''],`class="cursor-pointer hover:bg-brand-50" onclick="detailCust(${i})"`)).join('')||kosong('Customer tidak ditemukan.',6);
+  custList=bangunCust().filter(c=>(c.nama+' '+c.no+' '+[...c.pet]).toLowerCase().includes(q)).sort((a,b)=>b.total-a.total);
+  $('custBody').innerHTML=custList.map((c,i)=>row([`<b>${esc(c.nama)}</b><br>${esc(c.no)}<br><span class="text-gray-500">${esc(c.alamat)}</span>`,esc([...c.pet].join(', ')||'-'),c.bk.length,c.od.length,rp(c.total),boleh?`<button onclick="event.stopPropagation();formCust(${i})" class="text-brand-600 mr-3">Edit</button><button onclick="event.stopPropagation();hapusCust(${i})" class="text-red-600">Hapus</button>`:''],`class="cursor-pointer hover:bg-brand-50" onclick="detailCust(${i},'belanja')"`)).join('')||kosong('Customer tidak ditemukan.',6);
   $('custDetail').innerHTML='';
 }
 function formCust(i){
@@ -1724,7 +1768,39 @@ function renderBadge(){
   const p=globalData.booking.filter(b=>b.Status==='Menunggu Konfirmasi'), hari=[iso(new Date()),iso(new Date(Date.now()+864e5))];
   badge('booking',p.length); badge('reminder',p.filter(b=>hari.includes(tgl(b.Tanggal))).length);
 }
-function detailCust(i){const c=custList[i];$('custDetail').innerHTML=`<div class="bg-white border rounded-2xl p-4 text-sm space-y-1"><b>Riwayat ${esc(c.nama)}</b>${c.bk.map(b=>`<p>${esc(tgl(b.Tanggal))}: ${esc(b.Layanan)} untuk ${esc(b.Nama_Hewan)} (${esc(b.Status)})</p>`).join('')}${c.od.map(p=>`<p>${esc(p.Timestamp)}: ${esc(p.Detail_Item)}, ${rp(p.Total_Harga)} (${esc(p.Status)})</p>`).join('')}</div>`;}
+const tglKey=v=>{const s=String(v||'');if(/Z$/.test(s)){const d=new Date(s);if(!isNaN(d))return new Date(d.getTime()+7*36e5).toISOString().slice(0,16).replace('T',' ');}const m=s.match(/\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?/);return m?m[0].replace('T',' '):s;};
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function fmtTgl(v){const m=tglKey(v).match(/(\d{4})-(\d{2})-(\d{2})(?: (\d{2}:\d{2}))?/);if(!m)return esc(v||'-');return `${+m[3]} ${BLN[+m[2]-1]} ${m[1]}`+(m[4]?` · ${m[4]}`:'');}
+function parseItem(s){
+  const t=String(s||'').trim(), re=/(.+?)\s+x(\d+)\s*=\s*Rp\s*([\d.,]+)(\s*\[[^\]]*\])?(?:\s+-\s+|\s*[\n;]\s*|\s*,\s+|\s*$)/g, out=[]; let m, last=0;
+  while((m=re.exec(t))){out.push({nama:m[1].replace(/^[\s,;-]+/,'').trim(),qty:+m[2],sub:+String(m[3]).replace(/[.,]/g,''),tag:(m[4]||'').replace(/[\[\]]/g,'').trim()});last=re.lastIndex;if(m[0].length===0)re.lastIndex++;}
+  return out.length&&t.slice(last).trim()===''?out:null;
+}
+const badgeStatus=s=>`<span class="px-2 py-0.5 rounded-full text-xs font-semibold ${warna[s]||'bg-gray-100 text-gray-600'}">${esc(s||'-')}</span>`;
+let custIdx=-1;
+function detailCust(i,tab){custIdx=i;setCustTab(tab||'belanja');$('custPopup').classList.remove('hidden');document.body.classList.add('overflow-hidden');}
+function tutupCust(){$('custPopup').classList.add('hidden');document.body.classList.remove('overflow-hidden');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('custPopup').classList.contains('hidden'))tutupCust();});
+function setCustTab(tab){
+  const c=custList[custIdx]; if(!c)return;
+  const pets=[...c.pet].join(', ')||'-';
+  $('cpHead').innerHTML=`<div class="min-w-0"><h3 class="text-lg font-bold text-gray-900 truncate">${esc(c.nama)}</h3><p class="text-sm text-gray-500">${esc(c.no)}${c.alamat?' · '+esc(c.alamat):''}</p><p class="text-xs text-gray-400 mt-0.5">Anabul: ${esc(pets)}</p></div>`;
+  $('cpStat').innerHTML=[['Total belanja',rp(c.total)],['Order petshop',c.od.length],['Booking grooming',c.bk.length]].map(([k,v])=>`<div class="bg-gray-50 rounded-xl px-3 py-2"><p class="text-[11px] text-gray-500">${k}</p><p class="font-bold text-gray-900 text-sm">${v}</p></div>`).join('');
+  const tabs=[['belanja','Riwayat Belanja',c.od.length],['grooming','Riwayat Grooming',c.bk.length]];
+  $('cpTabs').innerHTML=tabs.map(([k,l,n])=>`<button onclick="setCustTab('${k}')" class="px-4 py-2 text-sm font-semibold border-b-2 ${k===tab?'border-brand-500 text-brand-600':'border-transparent text-gray-500 hover:text-gray-700'}">${l} <span class="ml-1 text-xs bg-gray-100 text-gray-600 rounded-full px-1.5">${n}</span></button>`).join('');
+  $('cpBody').innerHTML=tab==='belanja'?(c.od.map(kartuOrder).join('')||'<p class="text-center text-gray-400 py-10 text-sm">Belum ada riwayat belanja.</p>'):(c.bk.map(kartuBooking).join('')||'<p class="text-center text-gray-400 py-10 text-sm">Belum ada riwayat grooming.</p>');
+  $('cpBody').scrollTop=0;
+}
+function kartuOrder(p){
+  const it=parseItem(p.Detail_Item);
+  const adaV=p.Kode_Voucher&&!['','-'].includes(String(p.Kode_Voucher).trim());
+  const isi=it?`<table class="w-full text-sm"><tbody class="divide-y divide-gray-100">${it.map(x=>`<tr><td class="py-1.5 pr-2 text-gray-800">${esc(x.nama)}${x.tag?` <span class="ml-1 text-[10px] font-bold bg-emerald-50 text-emerald-600 rounded px-1.5 py-0.5">${esc(x.tag)}</span>`:''}</td><td class="py-1.5 px-2 text-gray-500 whitespace-nowrap text-right">${x.qty}x</td><td class="py-1.5 pl-2 text-gray-900 whitespace-nowrap text-right font-medium">${rp(x.sub)}</td></tr>`).join('')}</tbody></table>`:`<p class="text-sm text-gray-700 whitespace-pre-line">${esc(p.Detail_Item)}</p>`;
+  return `<div class="border border-gray-100 rounded-2xl p-4 mb-3"><div class="flex items-start justify-between gap-2 mb-2"><div><p class="font-semibold text-gray-900 text-sm">${fmtTgl(p.Timestamp)}</p><p class="text-xs text-gray-400 font-mono">${esc(p.ID_Order||'')}</p></div>${badgeStatus(p.Status)}</div>${isi}${adaV?`<p class="text-xs text-emerald-600 font-semibold mt-2">Voucher ${esc(p.Kode_Voucher)} (- ${rp(p.Potongan)})</p>`:''}<div class="flex justify-between items-center border-t border-gray-100 mt-3 pt-2"><span class="text-xs text-gray-500">Total</span><span class="font-bold text-gray-900">${rp(p.Total_Harga)}</span></div></div>`;
+}
+function kartuBooking(b){
+  const info=[['Anabul',[b.Nama_Hewan,b.Jenis_Hewan&&'('+b.Jenis_Hewan+(b.Ras?' - '+b.Ras:'')+')'].filter(Boolean).join(' ')],['Jadwal',tgl(b.Tanggal)?fmtTgl(b.Tanggal).split(' · ')[0]+(b.Jam?' · '+esc(b.Jam):''):'-'],['Antar',b.Opsi_Antar]].filter(x=>x[1]);
+  return `<div class="border border-gray-100 rounded-2xl p-4 mb-3"><div class="flex items-start justify-between gap-2 mb-2"><div><p class="font-semibold text-gray-900 text-sm">${esc(b.Layanan||'-')}</p><p class="text-xs text-gray-400 font-mono">${esc(b.ID_Booking||'')}</p></div>${badgeStatus(b.Status)}</div><dl class="grid grid-cols-[80px_1fr] gap-y-1 text-sm">${info.map(([k,v])=>`<dt class="text-gray-500">${k}</dt><dd class="text-gray-800">${k==='Jadwal'?v:esc(v)}</dd>`).join('')}</dl><div class="flex justify-between items-center border-t border-gray-100 mt-3 pt-2"><span class="text-xs text-gray-500">Harga (estimasi)</span><span class="font-bold text-gray-900">${rp(harga(b))}</span></div></div>`;
+}
 
 function renderReminder(){
   const now=iso(new Date()), besok=iso(new Date(Date.now()+864e5)), aktif=b=>!['Batal','Selesai'].includes(b.Status);
