@@ -2,7 +2,7 @@
 // Meniru google.script.run supaya kode di index.html & admin.html tidak perlu ditulis ulang.
 (function () {
   // GANTI dengan URL Web App (berakhiran /exec) dari Deploy -> Manage deployments
-  var API_URL = "https://script.google.com/macros/s/AKfycbxMj0aLc0B7GR_A8rys06EEKzQ77GzlkBHLEJLsxfEpiAP30q9IdACKoibLlxMAmP5I/exec";
+  var API_URL = "https://script.google.com/macros/s/AKfycbxnyFbRQrjiFMKWJvwXSjmp87jTTrDyPnsmO4nucod2DUrPuG5vJ4PigVjDQ4wKJ9-X/exec";
 
 var token = "";
 try { token = localStorage.getItem("lsg_token") || ""; } catch (e) {}
