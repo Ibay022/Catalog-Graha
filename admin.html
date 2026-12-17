@@ -394,10 +394,13 @@
             <i class="fa-solid fa-rotate"></i><span>Refresh Data</span>
           </button>
         </div>
-        <div class="bg-white rounded-2xl border border-gray-100 p-3 md:p-4">
-<div class="flex flex-wrap items-center gap-2 mb-3"><button onclick="geserBulan(-1)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white" aria-label="Bulan sebelumnya">&lsaquo;</button><h3 id="calTitle" class="font-bold w-40 text-center"></h3><button onclick="geserBulan(1)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white" aria-label="Bulan berikutnya">&rsaquo;</button><button onclick="hariIni()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">Hari ini</button><button onclick="bukaBooking()" class="px-4 py-2 bg-brand-500 text-white rounded-xl text-sm font-semibold">+ Input booking</button></div>
-<div id="calGrid" class="grid grid-cols-7 gap-1 text-xs"></div></div>
-<h3 id="calDay" class="font-bold text-gray-900"></h3>
+        <div class="flex flex-col lg:flex-row gap-4 items-start">
+<div class="bg-white rounded-2xl border border-gray-100 p-3 w-full lg:w-80 shrink-0">
+<div class="flex items-center justify-between mb-2"><button onclick="geserBulan(-1)" class="px-2 py-1 border border-gray-200 rounded-lg text-sm" aria-label="Bulan sebelumnya">&lsaquo;</button><h3 id="calTitle" class="font-bold text-sm"></h3><button onclick="geserBulan(1)" class="px-2 py-1 border border-gray-200 rounded-lg text-sm" aria-label="Bulan berikutnya">&rsaquo;</button></div>
+<div id="calGrid" class="grid grid-cols-7 gap-1 text-xs text-center"></div>
+<div class="flex gap-2 mt-3"><button onclick="hariIni()" class="px-2 py-1 border border-gray-200 rounded-lg text-sm">Hari ini</button><button onclick="bukaBooking()" class="flex-1 bg-brand-500 text-white rounded-lg text-sm font-semibold py-1">+ Input booking</button></div></div>
+<div class="flex-1 min-w-0 w-full"><h3 id="calDay" class="font-bold text-gray-900 mb-2"></h3><div id="calList" class="space-y-2"></div></div></div>
+<div hidden>
 <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -415,7 +418,8 @@
             </table>
           </div>
         </div>
-      </section>
+      </div>
+</section>
 
       <!-- TAB 4: KELOLA PRODUK -->
       <section id="tab-produk" class="tab-content space-y-6 hidden">
@@ -1638,7 +1642,13 @@
   window.playLoginIntro();
 })();
 </script>
-<div id="bkModal" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4"><form id="bkForm" onsubmit="simpanBooking(event)" class="bg-white rounded-2xl p-5 w-full max-w-md grid gap-2"><h3 class="font-bold">Input booking</h3><input name="Nama_Pemilik" required type="text" placeholder="Nama pemilik" aria-label="Nama pemilik" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"><input name="No_WA" required type="tel" placeholder="Nomor WA" aria-label="Nomor WA" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"><input name="Nama_Hewan" required type="text" placeholder="Nama hewan" aria-label="Nama hewan" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"><input name="Tanggal" required type="date" placeholder="Tanggal" aria-label="Tanggal" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"><input name="Jam" required type="time" placeholder="Jam" aria-label="Jam" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"><select name="Jenis_Hewan" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"><option>Kucing</option><option>Anjing</option><option>Lainnya</option></select><select name="Layanan" id="bkLayanan" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"></select><select name="Opsi_Antar" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"><option>Datang Langsung ke Toko</option><option>Antar-Jemput Petshop</option></select><button class="px-4 py-2 bg-brand-500 text-white rounded-xl text-sm font-semibold">Simpan booking</button><button type="button" onclick="bkModal.classList.add('hidden')" class="text-sm text-gray-500">Batal</button></form></div>
+<div id="bkModal" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-3"><form id="bkForm" onsubmit="simpanBooking(event)" class="bg-white rounded-2xl p-5 w-full max-w-lg max-h-[90vh] overflow-y-auto grid gap-3">
+<h3 class="font-bold">Input booking</h3><div class="grid grid-cols-2 gap-2"><input name="nama" type="text" placeholder="Nama owner" aria-label="Nama owner" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input name="wa" type="tel" placeholder="No. telp / WA" aria-label="No. telp / WA" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"></div><input name="alamat" type="text" placeholder="Alamat" aria-label="Alamat" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0">
+<div class="grid grid-cols-2 gap-2"><input name="tanggal" type="date" placeholder="Tanggal" aria-label="Tanggal" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input name="jam" type="time" placeholder="Jam" aria-label="Jam" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"></div><select name="opsiAntar" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><option>Datang Langsung ke Toko</option><option>Antar-Jemput Petshop</option></select>
+<div id="listAnabul" class="grid gap-2"></div><button type="button" onclick="tambahAnabul()" class="border border-dashed border-brand-500 text-brand-600 rounded-xl py-2 text-sm font-semibold">+ Tambah anabul</button>
+<button class="bg-brand-500 text-white rounded-xl py-2 text-sm font-semibold">Simpan booking</button><button type="button" onclick="bkModal.classList.add('hidden')" class="text-sm text-gray-500">Batal</button></form></div>
+<template id="tplAnabul"><fieldset class="anabul border border-gray-200 rounded-xl p-3 grid grid-cols-2 gap-2"><input data-k="namaHewan" type="text" placeholder="Nama anabul" aria-label="Nama anabul" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><select data-k="jenisHewan" required aria-label="Jenis" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><option value="">Jenis</option><option>Kucing</option><option>Anjing</option><option>Lainnya</option></select><input data-k="usia" type="text" placeholder="Usia (mis. 2 tahun)" aria-label="Usia (mis. 2 tahun)" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input data-k="berat" type="number" placeholder="Berat badan (kg)" aria-label="Berat badan (kg)" required min="0" step="0.1" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input data-k="ras" type="text" placeholder="Ras" aria-label="Ras" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><select data-k="vaksin" required aria-label="Status vaksin" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><option value="">Status vaksin</option><option>Sudah lengkap</option><option>Belum lengkap</option><option>Belum vaksin</option></select><select data-k="layanan" required aria-label="Layanan" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"></select><button type="button" onclick="this.closest('.anabul').remove()" class="hapus text-sm text-red-600">Hapus anabul</button></fieldset></template>
+<div id="dtModal" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-3"><div id="dtBody" class="bg-white rounded-2xl p-5 w-full max-w-md max-h-[90vh] overflow-y-auto text-sm"></div></div>
 <script>
 const $=id=>document.getElementById(id), tgl=v=>String(v||'').slice(0,10), iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let calBulan=new Date(new Date().getFullYear(),new Date().getMonth(),1), calPilih=iso(new Date()), sumJenis='booking', custList=[], userList=[];
@@ -1647,18 +1657,25 @@ const row=(c,x='')=>`<tr ${x}>${c.map(v=>`<td class="p-3">${v}</td>`).join('')}<
 const kosong=(t,n)=>`<tr><td colspan="${n}" class="p-4 text-center text-gray-400">${t}</td></tr>`;
 const wa=(no,pesan)=>`<a target="_blank" class="text-emerald-600 font-semibold" href="https://wa.me/${waNumber(no)}?text=${encodeURIComponent(pesan)}">Kirim WA</a>`;
 
+const warna={'Menunggu Konfirmasi':'bg-amber-50 text-amber-600','Dikonfirmasi':'bg-blue-50 text-blue-600','Selesai':'bg-emerald-50 text-emerald-600','Batal':'bg-red-50 text-red-600'};
 function renderKalender(){
   const y=calBulan.getFullYear(), m=calBulan.getMonth();
   $('calTitle').textContent=calBulan.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
-  let h=['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(d=>`<div class="text-center text-gray-400 py-1">${d}</div>`).join('')+'<div></div>'.repeat(new Date(y,m,1).getDay());
+  let h=['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(d=>`<div class="text-gray-400">${d}</div>`).join('')+'<div></div>'.repeat(new Date(y,m,1).getDay());
   for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
-    const k=iso(new Date(y,m,d)), l=globalData.booking.filter(b=>tgl(b.Tanggal)===k&&b.Status!=='Batal');
-    h+=`<button onclick="calPilih='${k}';renderKalender()" class="min-h-[72px] min-w-0 text-left border rounded-lg p-1 flex flex-col ${k===calPilih?'border-brand-500 bg-brand-50':'border-gray-100'}"><b>${d}</b>${l.slice(0,2).map(b=>`<span class="truncate bg-brand-100 text-brand-700 rounded px-1 mt-0.5">${esc(b.Nama_Hewan)}</span>`).join('')}${l.length>2?`<span>+${l.length-2} lagi</span>`:''}</button>`;
+    const k=iso(new Date(y,m,d)), n=globalData.booking.filter(b=>tgl(b.Tanggal)===k&&b.Status!=='Batal').length;
+    h+=`<button onclick="calPilih='${k}';renderKalender()" aria-label="${k}, ${n} booking" class="h-9 rounded-lg flex flex-col items-center justify-center ${k===calPilih?'bg-brand-500 text-white':k===iso(new Date())?'bg-brand-100':'hover:bg-gray-100'}">${d}<span class="w-1.5 h-1.5 rounded-full ${n?(k===calPilih?'bg-white':'bg-brand-500'):''}"></span></button>`;
   }
   $('calGrid').innerHTML=h;
-  let n=0;
-  [...$('tableBookingBody').rows].forEach((r,i)=>{const c=globalData.booking[i]&&tgl(globalData.booking[i].Tanggal)===calPilih; r.hidden=!c; if(c)n++;});
-  $('calDay').textContent=`Booking ${calPilih}: ${n}`;
+  const list=globalData.booking.map((b,i)=>[b,i]).filter(([b])=>tgl(b.Tanggal)===calPilih).sort((a,b)=>String(a[0].Jam).localeCompare(String(b[0].Jam)));
+  $('calDay').textContent=`${new Date(calPilih+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})} (${list.length} booking)`;
+  $('calList').innerHTML=list.map(([b,i])=>`<button onclick="detailBooking(${i})" class="w-full text-left bg-white border border-gray-100 rounded-xl p-3 flex items-center gap-3 hover:border-brand-500"><b class="text-sm w-12 shrink-0">${esc(b.Jam||'-')}</b><span class="flex-1 min-w-0 text-sm"><b class="block truncate">${esc(b.Nama_Hewan)} · ${esc(b.Nama_Pemilik)}</b><span class="block truncate text-gray-500">${esc(b.Layanan)}</span></span><span class="text-xs px-2 py-1 rounded-full ${warna[b.Status]||warna.Batal}">${esc(b.Status==='Menunggu Konfirmasi'?'Pending':b.Status)}</span></button>`).join('')||'<p class="text-sm text-gray-400 bg-white rounded-xl p-4">Belum ada booking di tanggal ini.</p>';
+}
+function detailBooking(i){
+  const b=globalData.booking[i];
+  const info=[['ID booking',b.ID_Booking],['Jadwal',tgl(b.Tanggal)+' '+b.Jam],['Nama owner',b.Nama_Pemilik],['No. telp',b.No_WA],['Alamat',b.Alamat],['Nama anabul',b.Nama_Hewan],['Jenis',b.Jenis_Hewan],['Usia',b.Usia],['Berat badan',b.Berat&&b.Berat+' kg'],['Ras',b.Ras],['Status vaksin',b.Status_Vaksin],['Layanan',b.Layanan],['Antar',b.Opsi_Antar],['Harga (estimasi)',rp(harga(b))]];
+  $('dtBody').innerHTML=`<h3 class="font-bold text-base mb-3">Detail booking</h3>${info.map(([k,v])=>`<div class="flex gap-3 py-1 border-b border-gray-50"><span class="w-32 shrink-0 text-gray-500">${k}</span><b class="min-w-0 break-words">${esc(v||'-')}</b></div>`).join('')}<label class="block mt-3">Status <select onchange="dtModal.classList.add('hidden');updateStatusBooking(globalData.booking[${i}].ID_Booking,this.value)" class="border rounded-lg px-2 py-1">${Object.keys(warna).map(x=>`<option ${x===b.Status?'selected':''}>${x}</option>`).join('')}</select></label><div class="flex justify-between mt-4">${wa(b.No_WA,'Halo '+b.Nama_Pemilik+', terkait booking '+b.Nama_Hewan+' tanggal '+tgl(b.Tanggal))}<button onclick="dtModal.classList.add('hidden')" class="text-gray-500">Tutup</button></div>`;
+  $('dtModal').classList.remove('hidden');
 }
 function geserBulan(n){calBulan.setMonth(calBulan.getMonth()+n);renderKalender();}
 function hariIni(){calPilih=iso(new Date());calBulan=new Date(calPilih.slice(0,7)+'-01T00:00');renderKalender();}
@@ -1700,8 +1717,20 @@ function server(fn,args,ok){
   const gagal=e=>{showLoading(false);alert('Gagal: '+(e&&e.message||'fungsi '+fn+' belum ada di backend'));};
   try{google.script.run.withSuccessHandler(r=>{showLoading(false);r&&r.success===false?alert(r.message):ok(r);}).withFailureHandler(gagal)[fn](...args);}catch(e){gagal();}
 }
-function bukaBooking(){$('bkForm').reset();$('bkForm').Tanggal.value=calPilih;$('bkLayanan').innerHTML=globalData.layanan.filter(l=>l.Status==='Aktif').map(l=>`<option value="${esc(l.Nama_Layanan)}">${esc(l.Nama_Layanan)}</option>`).join('');$('bkModal').classList.remove('hidden');}
-function simpanBooking(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.Divisi=(globalData.layanan.find(l=>l.Nama_Layanan===d.Layanan)||{}).Divisi;showLoading(true,'Menyimpan...');server('adminAddBooking',[d],()=>{$('bkModal').classList.add('hidden');calPilih=d.Tanggal;calBulan=new Date(d.Tanggal.slice(0,7)+'-01T00:00');loadDashboardData();});}
+function tambahAnabul(){
+  const el=$('tplAnabul').content.firstElementChild.cloneNode(true);
+  el.querySelector('[data-k="layanan"]').innerHTML='<option value="">Pilih layanan</option>'+globalData.layanan.filter(l=>l.Status==='Aktif').map(l=>`<option value="${esc(l.Nama_Layanan)}">${esc(l.Nama_Layanan)}</option>`).join('');
+  if(!$('listAnabul').children.length)el.querySelector('.hapus').remove();
+  $('listAnabul').appendChild(el);
+}
+function bukaBooking(){$('bkForm').reset();$('bkForm').elements.tanggal.value=calPilih;$('listAnabul').innerHTML='';tambahAnabul();$('bkModal').classList.remove('hidden');}
+function simpanBooking(e){
+  e.preventDefault();
+  const d=Object.fromEntries(new FormData(e.target));
+  d.hewan=[...$('listAnabul').children].map(el=>{const h={};el.querySelectorAll('[data-k]').forEach(x=>h[x.dataset.k]=x.value);h.divisi=(globalData.layanan.find(l=>l.Nama_Layanan===h.layanan)||{}).Divisi;return h;});
+  showLoading(true,'Menyimpan...');
+  server('adminAddBooking',[d],()=>{$('bkModal').classList.add('hidden');calPilih=d.tanggal;calBulan=new Date(d.tanggal.slice(0,7)+'-01T00:00');loadDashboardData();});
+}
 function muatUser(){server('getUsers',[],r=>{userList=r.users||[];$('userInfo').textContent='';$('userBody').innerHTML=userList.map((u,i)=>row([esc(u.nama),esc(u.username),esc(u.role),`<button onclick="hapusUser(${i})" class="text-red-600">Hapus</button>`])).join('');});}
 function simpanUser(e){e.preventDefault();const f=e.target;server('saveUser',[Object.fromEntries(new FormData(f))],()=>{f.reset();muatUser();});}
 function hapusUser(i){const u=userList[i].username;if(confirm('Hapus user '+u+'?'))server('deleteUser',[u],muatUser);}
