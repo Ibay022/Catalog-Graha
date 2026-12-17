@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking Klinik | Laras Satwa Graha</title><link rel="icon" href="Logo3.png">
+<script src="https://cdn.tailwindcss.com"></script><script src="api.js"></script>
+<style>.f{width:100%;min-width:0;border:1px solid #e5e7eb;border-radius:.75rem;padding:.6rem .75rem;background:#fff;margin-top:.25rem}.w::after{content:" *";color:#dc2626}</style></head>
+<body class="bg-gray-50 text-gray-800 text-sm">
+<header class="bg-white border-b"><div class="max-w-md mx-auto px-4 py-3 flex items-center gap-3"><img src="Logo3.png" alt="Logo" class="w-10 h-10 object-contain"><div class="flex-1"><b>Laras Satwa Graha</b><p class="text-xs text-gray-500">Booking Klinik</p></div><a href="index.html" class="text-blue-600 text-xs font-semibold">&larr; Beranda</a></div></header>
+<main class="max-w-md mx-auto p-3"><form id="form" onsubmit="kirim(event)" class="bg-white rounded-2xl shadow-sm p-4 grid gap-3">
+<h1 class="font-bold border-b pb-2">Formulir Jadwal Kedatangan</h1>
+<div class="grid grid-cols-2 gap-2"><label><span class="w">Nama Pemilik</span><input class="f" name="namaPemilik" required pattern=".*\S.*" placeholder="Nama Anda"></label><label><span class="w">No. WhatsApp</span><input class="f" name="wa" type="tel" required pattern="[0-9+ \-]{9,16}" title="Isi nomor yang benar" placeholder="08123456789"></label></div>
+<label><span class="w">Alamat</span><textarea class="f" name="alamat" required rows="2" placeholder="Alamat lengkap"></textarea></label>
+<div class="grid grid-cols-2 gap-2"><label>Tanggal Kedatangan<input class="f" name="tanggal" type="date" required></label><label>Opsi Antar-Jemput<select class="f" name="opsiAntar"><option value="Datang Langsung ke Toko">Datang ke Toko</option><option value="Antar-Jemput Petshop">Antar-Jemput (+Ongkir)</option></select></label></div>
+<b>Data Hewan &amp; Layanan</b><div id="list" class="grid gap-2"></div>
+<button type="button" onclick="tambah()" class="border border-dashed border-blue-500 text-blue-600 font-semibold rounded-xl py-2">+ Tambah Hewan Lain</button>
+<div class="bg-gray-50 rounded-xl p-3 flex justify-between"><span class="text-xs text-gray-500"><span id="jumlah">1</span> hewan &middot; estimasi total (belum termasuk ongkir)</span><b id="total">Rp 0</b></div>
+<button id="btn" disabled class="bg-blue-600 disabled:opacity-50 text-white font-semibold rounded-xl py-3">Memuat layanan...</button></form></main>
+<template id="tpl"><fieldset class="border rounded-xl p-3 grid grid-cols-2 gap-2"><b class="judul col-span-2"></b><label><span class="w">Nama Anabul</span><input class="f" data-k="namaHewan" required pattern=".*\S.*" placeholder="Misal: Miko"></label><label>Jenis Hewan<select class="f" data-k="jenisHewan"><option>Kucing</option><option>Anjing</option><option>Lainnya</option></select></label><label class="col-span-2">Layanan Dipilih<select class="f" data-k="layanan" required></select></label><button type="button" class="hapus col-span-2 text-red-600 text-xs">Hapus hewan</button></fieldset></template>
+<script>
+const DIVISI='Klinik', $=id=>document.getElementById(id), rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
+let layanan=[], waAdmin='6281380802098';
+function tambah(){
+  const el=$('tpl').content.firstElementChild.cloneNode(true), sel=el.querySelector('[data-k="layanan"]');
+  sel.add(new Option('-- Pilih layanan --',''));
+  layanan.forEach(l=>sel.add(new Option(l.nama+' - '+rp(l.harga),l.nama)));
+  sel.onchange=hitung;
+  const h=el.querySelector('.hapus');
+  if($('list').children.length)h.onclick=()=>{el.remove();nomori();hitung();};else h.remove();
+  $('list').appendChild(el);nomori();
+}
+function nomori(){document.querySelectorAll('.judul').forEach((j,i)=>j.textContent='Hewan '+(i+1));$('jumlah').textContent=$('list').children.length;}
+function hitung(){$('total').textContent=rp([...document.querySelectorAll('[data-k="layanan"]')].reduce((t,s)=>t+Number((layanan.find(l=>l.nama===s.value)||{}).harga||0),0));}
+function tombol(siap,teks){$('btn').disabled=!siap;$('btn').textContent=teks;}
+function kirim(e){
+  e.preventDefault();
+  const d=Object.fromEntries(new FormData(e.target));
+  d.divisi=DIVISI; d.jam='-';
+  d.hewan=[...$('list').children].map(el=>Object.fromEntries([...el.querySelectorAll('[data-k]')].map(x=>[x.dataset.k,x.value.trim()])));
+  tombol(false,'Menyimpan...');
+  const gagal=m=>{tombol(true,'Konfirmasi Booking Sekarang');alert('Gagal booking: '+m);};
+  google.script.run.withSuccessHandler(r=>{
+    if(!r.success)return gagal(r.message);
+    const teks='Halo Admin Laras Satwa Graha,\n\nSaya ingin konfirmasi booking '+DIVISI+':\n*ID:* '+r.ids.join(', ')+'\n*Nama:* '+d.namaPemilik+'\n*Alamat:* '+d.alamat+'\n*Hewan:*\n'+d.hewan.map(h=>'- '+h.namaHewan+' ('+h.jenisHewan+'): '+h.layanan+' ('+rp((layanan.find(l=>l.nama===h.layanan)||{}).harga||0)+')').join('\n')+'\n*Tanggal:* '+d.tanggal+'\n*Opsi:* '+d.opsiAntar+'\n*Estimasi Total:* '+$('total').textContent;
+    alert('Booking berhasil dicatat! Mengalihkan ke WhatsApp admin...');
+    e.target.reset();$('list').innerHTML='';tambah();hitung();tombol(true,'Konfirmasi Booking Sekarang');
+    location.href='https://wa.me/'+waAdmin+'?text='+encodeURIComponent(teks);
+  }).withFailureHandler(x=>gagal(x.message)).submitBookingMulti(d);
+}
+const t=new Date(), hari=new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$('form').elements.tanggal.min=$('form').elements.tanggal.value=hari;
+google.script.run.withSuccessHandler(r=>{
+  layanan=r.layanan.filter(l=>l.divisi===DIVISI); waAdmin=r.waAdmin||waAdmin;
+  tambah(); tombol(!!layanan.length,layanan.length?'Konfirmasi Booking Sekarang':'Belum ada layanan '+DIVISI);
+}).withFailureHandler(e=>tombol(false,'Gagal memuat, muat ulang halaman')).getPublicCatalogData();
+</script></body></html>
