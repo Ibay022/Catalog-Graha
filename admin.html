@@ -226,7 +226,7 @@
         <div class="ls-card">
           <div class="text-center mb-6">
             <div class="w-20 h-20 bg-brand-100 rounded-full flex items-center justify-center mx-auto mb-3 text-brand-600 text-3xl font-bold overflow-hidden">
-              <img src="Logo.png" alt="Logo" class="w-full h-full object-contain" onerror="this.replaceWith(document.createTextNode('🐾'))">
+              <img src="Logo.png" alt="Logo" class="w-full h-full object-contain" onerror="this.replaceWith(document.createTextNode('馃惥'))">
             </div>
             <h2 class="text-2xl font-bold text-gray-900">Laras Satwa Graha</h2>
             <p class="text-sm text-gray-500 mt-1">Happy days selamat datang di laras satwa</p>
@@ -447,8 +447,8 @@
             </div>
             <div class="grid grid-cols-3 gap-1 p-1 bg-gray-100 rounded-xl text-xs font-semibold md:w-96 shrink-0">
               <button type="button" data-sub="Semua" onclick="setProdSub('Semua')" class="prod-sub-btn py-2 rounded-lg transition bg-white text-brand-600 shadow-sm">Semua <span class="cnt ml-1 px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-600 text-[10px]">0</span></button>
-              <button type="button" data-sub="Kucing" onclick="setProdSub('Kucing')" class="prod-sub-btn py-2 rounded-lg transition text-gray-600">🐱 Kucing <span class="cnt ml-1 px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-600 text-[10px]">0</span></button>
-              <button type="button" data-sub="Anjing" onclick="setProdSub('Anjing')" class="prod-sub-btn py-2 rounded-lg transition text-gray-600">🐶 Anjing <span class="cnt ml-1 px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-600 text-[10px]">0</span></button>
+              <button type="button" data-sub="Kucing" onclick="setProdSub('Kucing')" class="prod-sub-btn py-2 rounded-lg transition text-gray-600">馃惐 Kucing <span class="cnt ml-1 px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-600 text-[10px]">0</span></button>
+              <button type="button" data-sub="Anjing" onclick="setProdSub('Anjing')" class="prod-sub-btn py-2 rounded-lg transition text-gray-600">馃惗 Anjing <span class="cnt ml-1 px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-600 text-[10px]">0</span></button>
             </div>
           </div>
           <p id="prodCount" class="text-xs text-gray-500"></p>
@@ -628,8 +628,8 @@
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-1">Sub Kategori</label>
             <select id="prodSubKategori" onchange="onSubKategoriChange()" class="w-full px-3 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm bg-white">
-              <option value="Kucing">🐱 Kucing</option>
-              <option value="Anjing">🐶 Anjing</option>
+              <option value="Kucing">馃惐 Kucing</option>
+              <option value="Anjing">馃惗 Anjing</option>
             </select>
           </div>
           <div>
@@ -810,17 +810,30 @@
     function splitNomor(raw) {
       return String(raw || '').split(/[,;\/\n]|\s+atau\s+/i).map(x => x.trim()).filter(x => x.replace(/\D/g, '').length > 0);
     }
-    function waNumber(raw) {
-      let n = String(splitNomor(raw)[0] || '').replace(/[^0-9]/g, '');
-      if (n.startsWith('0')) n = '62' + n.slice(1);
-      return n;
+    // Bentuk baku nomor: selalu diawali 62. "0812..", "812.." (nol hilang) dan "+62 812.." dianggap SAMA.
+    function waDigits(n) {
+      let d = String(n || '').replace(/\D/g, '');
+      if (d.startsWith('620')) d = '62' + d.slice(3);
+      if (d.startsWith('0')) d = '62' + d.slice(1);
+      else if (d.startsWith('8')) d = '62' + d;
+      return d;
+    }
+    function waNumber(raw) { return waDigits(splitNomor(raw)[0] || ''); }
+    // gabung beberapa teks nomor, buang yang kembar (beda format), pilih format yang lengkap
+    function gabungNomor(...arr) {
+      const m = new Map();
+      arr.forEach(r => splitNomor(r).forEach(n => {
+        const k = waDigits(n), polos = /^\+?\s*8/.test(n);
+        if (!m.has(k) || (m.get(k).polos && !polos)) m.set(k, { n, polos });
+      }));
+      return [...m.values()].map(o => o.n).join(', ');
     }
     // Tiap nomor jadi link WA sendiri-sendiri
     function telpLinks(raw, ikon) {
       const list = splitNomor(raw);
       if (!list.length) return '-';
       return list.map(n => {
-        let d = n.replace(/\D/g, ''); if (d.startsWith('0')) d = '62' + d.slice(1);
+        const d = waDigits(n);
         return `<a href="https://wa.me/${d}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-emerald-600 hover:underline font-medium">${ikon ? '<i class="fa-brands fa-whatsapp"></i> ' : ''}${esc(n)}</a>`;
       }).join('<span class="text-gray-300">, </span>');
     }
@@ -1133,7 +1146,7 @@
           <tr class="hover:bg-gray-50/50">
             <td class="p-4"><img src="${esc(p.Foto_URL || PLACEHOLDER)}" referrerpolicy="no-referrer" class="w-12 h-12 object-cover rounded-xl border border-gray-100" onerror="this.onerror=null;this.src=PLACEHOLDER"></td>
             <td class="p-4 font-semibold text-gray-900">${esc(p.Nama_Produk)}<br><span class="font-mono text-xs text-gray-400">${esc(p.ID_Produk)}</span></td>
-            <td class="p-4"><span class="text-xs ${anjing ? 'bg-sky-50 text-sky-700' : 'bg-pink-50 text-pink-700'} px-2 py-0.5 rounded font-semibold">${anjing ? '🐶 Anjing' : '🐱 Kucing'}</span> <span class="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded">${esc(p.Kategori)}</span><br><span class="text-xs text-gray-500 mt-1 block">Varian: ${esc(p.Varian || '-')}</span></td>
+            <td class="p-4"><span class="text-xs ${anjing ? 'bg-sky-50 text-sky-700' : 'bg-pink-50 text-pink-700'} px-2 py-0.5 rounded font-semibold">${anjing ? '馃惗 Anjing' : '馃惐 Kucing'}</span> <span class="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded">${esc(p.Kategori)}</span><br><span class="text-xs text-gray-500 mt-1 block">Varian: ${esc(p.Varian || '-')}</span></td>
             <td class="p-4">${hargaCell}</td>
             <td class="p-4 font-semibold ${Number(p.Stok) <= 3 ? 'text-red-500' : 'text-gray-700'}">${esc(p.Stok)}</td>
             <td class="p-4"><span class="px-2.5 py-1 ${p.Status === 'Aktif' ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-100 text-gray-500'} rounded-full text-xs font-semibold">${esc(p.Status)}</span></td>
@@ -1662,8 +1675,11 @@
 <div class="grid grid-cols-2 gap-2"><input name="tanggal" type="date" placeholder="Tanggal" aria-label="Tanggal" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input name="jam" type="time" placeholder="Jam" aria-label="Jam" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"></div><select name="opsiAntar" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><option>Datang Langsung ke Toko</option><option>Antar-Jemput Petshop</option></select>
 <div id="listAnabul" class="grid gap-2"></div><button type="button" onclick="tambahAnabul()" class="border border-dashed border-brand-500 text-brand-600 rounded-xl py-2 text-sm font-semibold">+ Tambah anabul</button>
 <button class="bg-brand-500 text-white rounded-xl py-2 text-sm font-semibold">Simpan booking</button><button type="button" onclick="bkModal.classList.add('hidden')" class="text-sm text-gray-500">Batal</button></form></div>
-<div id="custModal" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-3"><form id="custForm" onsubmit="simpanCust(event)" class="bg-white rounded-2xl p-5 w-full max-w-md grid gap-2"><h3 class="font-bold">Data customer</h3><input name="nama" placeholder="Nama owner" aria-label="Nama owner" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"><input type="hidden" name="waLama"><input name="wa" placeholder="No. telp / WA (lebih dari 1 nomor: pisahkan koma)" aria-label="No. telp / WA" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"><input name="alamat" placeholder="Alamat" aria-label="Alamat"  class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"><input name="hewan" placeholder="Nama anabul (pisahkan dengan koma)" aria-label="Nama anabul (pisahkan dengan koma)"  class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"><div class="grid grid-cols-2 gap-2"><label class="text-xs text-gray-500">Interval grooming (hari)<input name="intervalGrooming" type="number" min="1" placeholder="mis. 30" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full" ></label><label class="text-xs text-gray-500">Interval petshop (hari)<input name="intervalPetshop" type="number" min="1" placeholder="mis. 14" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full" ></label></div><p class="text-[11px] text-gray-400 -mt-1">Kosongkan jika tidak perlu reminder. Otomatis masuk ke menu Reminder.</p><button class="bg-brand-500 text-white rounded-xl py-2 text-sm font-semibold">Simpan</button><button type="button" onclick="custModal.classList.add('hidden')" class="text-sm text-gray-500">Batal</button></form></div>
+<div id="custModal" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-3"><form id="custForm" onsubmit="simpanCust(event)" class="bg-white rounded-2xl p-5 w-full max-w-lg max-h-[90vh] overflow-y-auto grid gap-3"><h3 class="font-bold">Data customer</h3><div class="grid grid-cols-2 gap-2"><input name="nama" type="text" placeholder="Nama owner" aria-label="Nama owner" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input type="hidden" name="waLama"><input name="wa" type="tel" placeholder="No. telp / WA (lebih dari 1: pisahkan koma)" aria-label="No. telp / WA" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"></div><input name="alamat" type="text" placeholder="Alamat" aria-label="Alamat" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0">
+<div id="listAnabulCust" class="grid gap-2"></div><button type="button" onclick="tambahAnabulCust()" class="border border-dashed border-brand-500 text-brand-600 rounded-xl py-2 text-sm font-semibold">+ Tambah anabul</button>
+<div class="grid grid-cols-2 gap-2"><label class="text-xs text-gray-500">Interval grooming (hari)<input name="intervalGrooming" type="number" min="1" placeholder="mis. 30" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"></label><label class="text-xs text-gray-500">Interval petshop (hari)<input name="intervalPetshop" type="number" min="1" placeholder="mis. 14" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"></label></div><p class="text-[11px] text-gray-400 -mt-1">Kosongkan jika tidak perlu reminder. Otomatis masuk ke menu Reminder.</p><button class="bg-brand-500 text-white rounded-xl py-2 text-sm font-semibold">Simpan</button><button type="button" onclick="custModal.classList.add('hidden')" class="text-sm text-gray-500">Batal</button></form></div>
 <div id="custPopup" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-3" onclick="if(event.target===this)tutupCust()"><div class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-xl"><div class="p-5 pb-3 flex items-start justify-between gap-3"><div id="cpHead" class="min-w-0"></div><button onclick="tutupCust()" aria-label="Tutup" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button></div><div id="cpStat" class="px-5 grid grid-cols-3 gap-2"></div><div id="cpTabs" class="px-5 mt-3 flex border-b border-gray-200"></div><div id="cpBody" class="p-5 overflow-y-auto flex-1"></div></div></div>
+<template id="tplAnabulCust"><fieldset class="anabul border border-gray-200 rounded-xl p-3 grid grid-cols-2 gap-2"><input data-k="namaHewan" type="text" placeholder="Nama anabul" aria-label="Nama anabul" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><select data-k="jenisHewan" aria-label="Jenis" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><option value="">Jenis</option><option>Kucing</option><option>Anjing</option><option>Lainnya</option></select><input data-k="usia" type="text" placeholder="Usia (mis. 2 tahun)" aria-label="Usia (mis. 2 tahun)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input data-k="berat" type="number" placeholder="Berat badan (kg)" aria-label="Berat badan (kg)" min="0" step="0.1" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input data-k="ras" type="text" placeholder="Ras" aria-label="Ras" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><select data-k="vaksin" aria-label="Status vaksin" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><option value="">Status vaksin</option><option>Sudah lengkap</option><option>Belum lengkap</option><option>Belum vaksin</option></select><button type="button" onclick="this.closest('.anabul').remove()" class="hapus text-sm text-red-600 text-left">Hapus anabul</button></fieldset></template>
 <template id="tplAnabul"><fieldset class="anabul border border-gray-200 rounded-xl p-3 grid grid-cols-2 gap-2"><input data-k="namaHewan" type="text" placeholder="Nama anabul" aria-label="Nama anabul" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><select data-k="jenisHewan" required aria-label="Jenis" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><option value="">Jenis</option><option>Kucing</option><option>Anjing</option><option>Lainnya</option></select><input data-k="usia" type="text" placeholder="Usia (mis. 2 tahun)" aria-label="Usia (mis. 2 tahun)" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input data-k="berat" type="number" placeholder="Berat badan (kg)" aria-label="Berat badan (kg)" required min="0" step="0.1" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input data-k="ras" type="text" placeholder="Ras" aria-label="Ras" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><select data-k="vaksin" required aria-label="Status vaksin" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><option value="">Status vaksin</option><option>Sudah lengkap</option><option>Belum lengkap</option><option>Belum vaksin</option></select><select data-k="layanan" required aria-label="Layanan" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"></select><button type="button" onclick="this.closest('.anabul').remove()" class="hapus text-sm text-red-600">Hapus anabul</button></fieldset></template>
 <div id="dtModal" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-3"><div id="dtBody" class="bg-white rounded-2xl p-5 w-full max-w-md max-h-[90vh] overflow-y-auto text-sm"></div></div>
 <script>
@@ -1672,7 +1688,7 @@ let calBulan=new Date(new Date().getFullYear(),new Date().getMonth(),1), calPili
 const harga=b=>Number((globalData.layanan.find(l=>l.Nama_Layanan===b.Layanan)||{}).Harga||0);
 const row=(c,x='')=>`<tr ${x}>${c.map(v=>`<td class="p-3">${v}</td>`).join('')}</tr>`;
 const kosong=(t,n)=>`<tr><td colspan="${n}" class="p-4 text-center text-gray-400">${t}</td></tr>`;
-const wa=(no,pesan)=>{const l=splitNomor(no);if(!l.length)return '-';return l.map((n,i)=>{let d=n.replace(/\D/g,'');if(d.startsWith('0'))d='62'+d.slice(1);return `<a target="_blank" rel="noopener" class="text-emerald-600 font-semibold whitespace-nowrap" title="${esc(n)}" href="https://wa.me/${d}?text=${encodeURIComponent(pesan)}">Kirim WA${l.length>1?' '+(i+1)+' ('+esc(n)+')':''}</a>`;}).join('<br>');};
+const wa=(no,pesan)=>{const l=splitNomor(no);if(!l.length)return '-';return l.map((n,i)=>{const d=waDigits(n);return `<a target="_blank" rel="noopener" class="text-emerald-600 font-semibold whitespace-nowrap" title="${esc(n)}" href="https://wa.me/${d}?text=${encodeURIComponent(pesan)}">Kirim WA${l.length>1?' '+(i+1)+' ('+esc(n)+')':''}</a>`;}).join('<br>');};
 
 const warna={'Menunggu Konfirmasi':'bg-amber-50 text-amber-600','Dikonfirmasi':'bg-blue-50 text-blue-600','Selesai':'bg-emerald-50 text-emerald-600','Batal':'bg-red-50 text-red-600'};
 function renderKalender(){
@@ -1686,7 +1702,7 @@ function renderKalender(){
   $('calGrid').innerHTML=h;
   const list=globalData.booking.map((b,i)=>[b,i]).filter(([b])=>tgl(b.Tanggal)===calPilih).sort((a,b)=>String(a[0].Jam).localeCompare(String(b[0].Jam)));
   $('calDay').textContent=`${new Date(calPilih+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})} (${list.length} booking)`;
-  $('calList').innerHTML=list.map(([b,i])=>`<div class="bg-white border border-gray-100 rounded-xl p-3 flex flex-wrap items-center gap-3"><button onclick="detailBooking(${i})" class="flex-1 min-w-[180px] text-left flex gap-3 text-sm"><b class="w-12 shrink-0">${esc(b.Jam||'-')}</b><span class="min-w-0"><b class="block">${esc(b.Nama_Hewan)} · ${esc(b.Nama_Pemilik)}</b><span class="block text-gray-500">${esc(b.Layanan)}</span></span></button><div class="flex flex-wrap gap-1">${[['Menunggu Konfirmasi','Pending'],['Dikonfirmasi','Konfirmasi'],['Selesai','Selesai'],['Batal','Batal']].map(([v,t])=>`<button onclick="updateStatusBooking(globalData.booking[${i}].ID_Booking,'${v}')" ${b.Status===v?'disabled aria-pressed="true"':''} class="text-xs px-2.5 py-1 rounded-lg border ${b.Status===v?warna[v]+' border-current font-bold':'border-gray-200 text-gray-500 hover:bg-gray-50'}">${t}</button>`).join('')}</div></div>`).join('')||'<p class="text-sm text-gray-400 bg-white rounded-xl p-4">Belum ada booking di tanggal ini.</p>';
+  $('calList').innerHTML=list.map(([b,i])=>`<div class="bg-white border border-gray-100 rounded-xl p-3 flex flex-wrap items-center gap-3"><button onclick="detailBooking(${i})" class="flex-1 min-w-[180px] text-left flex gap-3 text-sm"><b class="w-12 shrink-0">${esc(b.Jam||'-')}</b><span class="min-w-0"><b class="block">${esc(b.Nama_Hewan)} 路 ${esc(b.Nama_Pemilik)}</b><span class="block text-gray-500">${esc(b.Layanan)}</span></span></button><div class="flex flex-wrap gap-1">${[['Menunggu Konfirmasi','Pending'],['Dikonfirmasi','Konfirmasi'],['Selesai','Selesai'],['Batal','Batal']].map(([v,t])=>`<button onclick="updateStatusBooking(globalData.booking[${i}].ID_Booking,'${v}')" ${b.Status===v?'disabled aria-pressed="true"':''} class="text-xs px-2.5 py-1 rounded-lg border ${b.Status===v?warna[v]+' border-current font-bold':'border-gray-200 text-gray-500 hover:bg-gray-50'}">${t}</button>`).join('')}</div></div>`).join('')||'<p class="text-sm text-gray-400 bg-white rounded-xl p-4">Belum ada booking di tanggal ini.</p>';
 }
 function detailBooking(i){
   const b=globalData.booking[i];
@@ -1710,7 +1726,12 @@ function renderRingkasan(){
 
 let master=[];
 const owner=()=>/\(owner\)/i.test($('adminRoleDisplay').textContent);
-function muatMaster(){try{google.script.run.withSuccessHandler(r=>{if(r&&r.customers){master=r.customers;renderCustomer();renderReminder();renderBadge();syncMaster();}}).withFailureHandler(()=>{}).getCustomers();}catch(e){}}
+let sudahRapikan=false;
+function adaDuplikatMaster(){const s=new Set();return master.some(m=>{const k=waNumber(m.wa);if(!k)return false;if(s.has(k))return true;s.add(k);return false;});}
+function muatMaster(){try{google.script.run.withSuccessHandler(r=>{if(r&&r.customers){master=r.customers;renderCustomer();renderReminder();renderBadge();
+  // nomor kembar di Master Data (beda format) digabung permanen di sheet, cukup sekali per sesi
+  if(!sudahRapikan&&owner()&&adaDuplikatMaster()){sudahRapikan=true;try{google.script.run.withSuccessHandler(muatMaster).withFailureHandler(()=>{}).gabungDuplikatCustomer();return;}catch(e){}}
+  syncMaster();}}).withFailureHandler(()=>{}).getCustomers();}catch(e){}}
 
 /* Master data = sumber utama. Nomor HP yang sudah ada di master TIDAK diubah oleh booking/order baru.
    Nomor HP baru (belum ada di master) diambil dari transaksi pertamanya, lalu disimpan otomatis ke master. */
@@ -1725,15 +1746,29 @@ function bangunCust(){
   };
   globalData.booking.forEach(x=>{const c=ambil(x.No_WA);if(!c)return;c.bk.push(x);awal(c,tglKey(x.Timestamp||x.Tanggal),x.Nama_Pemilik,x.Alamat,x.Nama_Hewan);});
   globalData.pesanan.forEach(x=>{const c=ambil(x.No_WA);if(!c)return;c.od.push(x);awal(c,tglKey(x.Timestamp),x.Nama_Pelanggan,x.Alamat||'','');});
-  const ada=new Set(), hapus=new Set();
+  const ada=new Set(), hapus=new Set(), terlihat={};
+  const nm=v=>String(v||'').trim().toLowerCase();
   master.forEach(m=>{
     const k=waNumber(m.wa); if(!k)return;
-    if(m.dihapus){hapus.add(k);ada.delete(k);return;}
-    hapus.delete(k);ada.add(k);
+    if(m.dihapus){hapus.add(k);return;}
+    ada.add(k);
+    const pets=String(m.hewan||'').split(',').map(x=>x.trim()).filter(Boolean), det=Array.isArray(m.detail)?m.detail:[];
     const c=map[k]||(map[k]={nama:'',no:m.wa,alamat:'',pet:new Set(),bk:[],od:[],total:0,awal:null});
-    c.nama=m.nama;c.no=m.wa;c.alamat=m.alamat;c.ig=Number(m.intervalGrooming)||0;c.ip=Number(m.intervalPetshop)||0;
-    c.pet=new Set(String(m.hewan||'').split(',').map(x=>x.trim()).filter(Boolean));
+    if(!terlihat[k]){
+      terlihat[k]=true;
+      c.nama=m.nama;c.no=m.wa;c.alamat=m.alamat;c.ig=Number(m.intervalGrooming)||0;c.ip=Number(m.intervalPetshop)||0;
+      c.pet=new Set(pets);c.det=det.slice();
+    }else{
+      // nomor sama tapi format beda (0818.. / 818.. / +62 818..): gabungkan, jangan saling timpa
+      c.no=gabungNomor(c.no,m.wa);
+      if(!c.nama)c.nama=m.nama; if(!c.alamat)c.alamat=m.alamat;
+      c.ig=c.ig||Number(m.intervalGrooming)||0; c.ip=c.ip||Number(m.intervalPetshop)||0;
+      const punya=new Set([...c.pet].map(nm));
+      pets.forEach(p=>{if(!punya.has(nm(p))){c.pet.add(p);punya.add(nm(p));}});
+      det.forEach(d=>{if(!c.det.some(x=>nm(x.namaHewan)===nm(d.namaHewan)))c.det.push(d);});
+    }
   });
+  hapus.forEach(k=>{if(ada.has(k))hapus.delete(k);});
   hapus.forEach(k=>delete map[k]);
   const list=Object.entries(map).map(([k,c])=>{
     c.key=k;c.ig=c.ig||0;c.ip=c.ip||0;
@@ -1765,15 +1800,52 @@ function renderCustomer(){
   const q=$('cariCust').value.toLowerCase(), boleh=owner();
   $('btnCust').hidden=!boleh;
   custList=bangunCust().filter(c=>(c.nama+' '+c.no+' '+[...c.pet]).toLowerCase().includes(q)).sort((a,b)=>b.total-a.total);
-  $('custBody').innerHTML=custList.map((c,i)=>row([`<b>${esc(c.nama)}</b><br>${telpLinks(c.no)}<br><span class="text-gray-500">${esc(c.alamat)}</span>`,esc([...c.pet].join(', ')||'-'),`<span class="text-xs whitespace-nowrap">Grooming: <b>${c.ig?c.ig+' hari':'-'}</b><br>Petshop: <b>${c.ip?c.ip+' hari':'-'}</b></span>`,c.bk.length,c.od.length,rp(c.total),boleh?`<button onclick="event.stopPropagation();formCust(${i})" class="text-brand-600 mr-3">Edit</button><button onclick="event.stopPropagation();hapusCust(${i})" class="text-red-600">Hapus</button>`:''],`class="cursor-pointer hover:bg-brand-50" onclick="detailCust(${i},'belanja')"`)).join('')||kosong('Customer tidak ditemukan.',7);
+  $('custBody').innerHTML=custList.map((c,i)=>row([`<b>${esc(c.nama)}</b><br>${telpLinks(c.no)}<br><span class="text-gray-500">${esc(c.alamat)}</span>`,petCell(c),`<span class="text-xs whitespace-nowrap">Grooming: <b>${c.ig?c.ig+' hari':'-'}</b><br>Petshop: <b>${c.ip?c.ip+' hari':'-'}</b></span>`,c.bk.length,c.od.length,rp(c.total),boleh?`<button onclick="event.stopPropagation();formCust(${i})" class="text-brand-600 mr-3">Edit</button><button onclick="event.stopPropagation();hapusCust(${i})" class="text-red-600">Hapus</button>`:''],`class="cursor-pointer hover:bg-brand-50" onclick="detailCust(${i},'belanja')"`)).join('')||kosong('Customer tidak ditemukan.',7);
   $('custDetail').innerHTML='';
+}
+function detailHewanCust(c){
+  const nm=v=>String(v||'').trim().toLowerCase(), det=c.det||[], out=[];
+  [...c.pet].forEach(n=>{
+    // prioritas: data master -> booking terbaru dengan nama anabul yang sama
+    let d=det.find(x=>nm(x.namaHewan)===nm(n));
+    if(!d){const b=(c.bk||[]).find(x=>nm(x.Nama_Hewan)===nm(n));if(b)d={jenisHewan:b.Jenis_Hewan,usia:b.Usia,berat:b.Berat,ras:b.Ras,vaksin:b.Status_Vaksin};}
+    out.push(Object.assign({},d||{},{namaHewan:n}));
+  });
+  det.forEach(d=>{if(!out.some(x=>nm(x.namaHewan)===nm(d.namaHewan)))out.push(d);});
+  return out;
+}
+function petCell(c){
+  const det=c.det||[], nm=v=>String(v||'').trim().toLowerCase(), names=[...c.pet];
+  if(!names.length)return '-';
+  const info=n=>{const d=det.find(x=>nm(x.namaHewan)===nm(n));return d?[d.jenisHewan,d.ras,d.usia,d.berat&&d.berat+' kg',d.vaksin].filter(Boolean).join(' 路 '):'';};
+  if(!names.some(n=>info(n)))return esc(names.join(', '));
+  return names.map(n=>`<div>${esc(n)}${info(n)?`<br><span class="text-xs text-gray-500">${esc(info(n))}</span>`:''}</div>`).join('');
+}
+function tambahAnabulCust(d){
+  d=d||{};
+  const el=$('tplAnabulCust').content.firstElementChild.cloneNode(true);
+  el.querySelectorAll('[data-k]').forEach(x=>{const v=d[x.dataset.k];if(v!==undefined&&v!==null&&v!=='')x.value=v;});
+  $('listAnabulCust').appendChild(el);
 }
 function formCust(i){
   const c=custList[i], f=$('custForm'); f.reset();
-  if(c){f.elements.nama.value=c.nama;f.elements.wa.value=c.no;f.elements.waLama.value=c.no;f.elements.alamat.value=c.alamat;f.elements.hewan.value=[...c.pet].join(', ');f.elements.intervalGrooming.value=c.ig||'';f.elements.intervalPetshop.value=c.ip||'';}
+  if(c){f.elements.nama.value=c.nama;f.elements.wa.value=c.no;f.elements.waLama.value=c.no;f.elements.alamat.value=c.alamat;f.elements.intervalGrooming.value=c.ig||'';f.elements.intervalPetshop.value=c.ip||'';}
+  $('listAnabulCust').innerHTML='';
+  if(c)detailHewanCust(c).forEach(tambahAnabulCust);
+  if(!$('listAnabulCust').children.length)tambahAnabulCust();
   $('custModal').classList.remove('hidden');
 }
-function simpanCust(e){e.preventDefault();showLoading(true,'Menyimpan...');server('saveCustomer',[Object.fromEntries(new FormData(e.target))],()=>{$('custModal').classList.add('hidden');muatMaster();});}
+function simpanCust(e){
+  e.preventDefault();
+  const d=Object.fromEntries(new FormData(e.target)), det=[];
+  for(const el of $('listAnabulCust').children){
+    const h={};el.querySelectorAll('[data-k]').forEach(x=>h[x.dataset.k]=String(x.value||'').trim());
+    if(!h.namaHewan){if(Object.values(h).some(Boolean)){alert('Nama anabul wajib diisi kalau kolom lainnya terisi.');return;}continue;}
+    det.push(h);
+  }
+  d.detailHewan=det; d.hewan=det.map(h=>h.namaHewan).join(', ');
+  showLoading(true,'Menyimpan...');server('saveCustomer',[d],()=>{$('custModal').classList.add('hidden');muatMaster();});
+}
 function hapusCust(i){const c=custList[i];if(confirm('Hapus '+c.nama+' dari master data? Riwayat booking dan order tetap ada.'))server('deleteCustomer',[c.no],muatMaster);}
 function badge(menu,n){
   const btn=document.querySelector(`[data-target="${menu}"]`);
@@ -1788,7 +1860,7 @@ function renderBadge(){
 }
 const tglKey=v=>{const s=String(v||'');if(/Z$/.test(s)){const d=new Date(s);if(!isNaN(d))return new Date(d.getTime()+7*36e5).toISOString().slice(0,16).replace('T',' ');}const m=s.match(/\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?/);return m?m[0].replace('T',' '):s;};
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-function fmtTgl(v){const m=tglKey(v).match(/(\d{4})-(\d{2})-(\d{2})(?: (\d{2}:\d{2}))?/);if(!m)return esc(v||'-');return `${+m[3]} ${BLN[+m[2]-1]} ${m[1]}`+(m[4]?` · ${m[4]}`:'');}
+function fmtTgl(v){const m=tglKey(v).match(/(\d{4})-(\d{2})-(\d{2})(?: (\d{2}:\d{2}))?/);if(!m)return esc(v||'-');return `${+m[3]} ${BLN[+m[2]-1]} ${m[1]}`+(m[4]?` 路 ${m[4]}`:'');}
 function parseItem(s){
   const t=String(s||'').trim(), re=/(.+?)\s+x(\d+)\s*=\s*Rp\s*([\d.,]+)(\s*\[[^\]]*\])?(?:\s+-\s+|\s*[\n;]\s*|\s*,\s+|\s*$)/g, out=[]; let m, last=0;
   while((m=re.exec(t))){out.push({nama:m[1].replace(/^[\s,;-]+/,'').trim(),qty:+m[2],sub:+String(m[3]).replace(/[.,]/g,''),tag:(m[4]||'').replace(/[\[\]]/g,'').trim()});last=re.lastIndex;if(m[0].length===0)re.lastIndex++;}
@@ -1802,7 +1874,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('custPopup').cla
 function setCustTab(tab){
   const c=custList[custIdx]; if(!c)return;
   const pets=[...c.pet].join(', ')||'-';
-  $('cpHead').innerHTML=`<div class="min-w-0"><h3 class="text-lg font-bold text-gray-900 truncate">${esc(c.nama)}</h3><p class="text-sm text-gray-500">${telpLinks(c.no,true)}${c.alamat?' · '+esc(c.alamat):''}</p><p class="text-xs text-gray-400 mt-0.5">Interval grooming: ${c.ig?c.ig+' hari':'-'} · Interval petshop: ${c.ip?c.ip+' hari':'-'}</p><p class="text-xs text-gray-400 mt-0.5">Anabul: ${esc(pets)}</p></div>`;
+  $('cpHead').innerHTML=`<div class="min-w-0"><h3 class="text-lg font-bold text-gray-900 truncate">${esc(c.nama)}</h3><p class="text-sm text-gray-500">${telpLinks(c.no,true)}${c.alamat?' 路 '+esc(c.alamat):''}</p><p class="text-xs text-gray-400 mt-0.5">Interval grooming: ${c.ig?c.ig+' hari':'-'} 路 Interval petshop: ${c.ip?c.ip+' hari':'-'}</p><p class="text-xs text-gray-400 mt-0.5">Anabul: ${esc(pets)}</p></div>`;
   $('cpStat').innerHTML=[['Total belanja',rp(c.total)],['Order petshop',c.od.length],['Booking grooming',c.bk.length]].map(([k,v])=>`<div class="bg-gray-50 rounded-xl px-3 py-2"><p class="text-[11px] text-gray-500">${k}</p><p class="font-bold text-gray-900 text-sm">${v}</p></div>`).join('');
   const tabs=[['belanja','Riwayat Belanja',c.od.length],['grooming','Riwayat Grooming',c.bk.length]];
   $('cpTabs').innerHTML=tabs.map(([k,l,n])=>`<button onclick="setCustTab('${k}')" class="px-4 py-2 text-sm font-semibold border-b-2 ${k===tab?'border-brand-500 text-brand-600':'border-transparent text-gray-500 hover:text-gray-700'}">${l} <span class="ml-1 text-xs bg-gray-100 text-gray-600 rounded-full px-1.5">${n}</span></button>`).join('');
@@ -1816,7 +1888,7 @@ function kartuOrder(p){
   return `<div class="border border-gray-100 rounded-2xl p-4 mb-3"><div class="flex items-start justify-between gap-2 mb-2"><div><p class="font-semibold text-gray-900 text-sm">${fmtTgl(p.Timestamp)}</p><p class="text-xs text-gray-400 font-mono">${esc(p.ID_Order||'')}</p></div>${badgeStatus(p.Status)}</div>${isi}${adaV?`<p class="text-xs text-emerald-600 font-semibold mt-2">Voucher ${esc(p.Kode_Voucher)} (- ${rp(p.Potongan)})</p>`:''}<div class="flex justify-between items-center border-t border-gray-100 mt-3 pt-2"><span class="text-xs text-gray-500">Total</span><span class="font-bold text-gray-900">${rp(p.Total_Harga)}</span></div></div>`;
 }
 function kartuBooking(b){
-  const info=[['Anabul',[b.Nama_Hewan,b.Jenis_Hewan&&'('+b.Jenis_Hewan+(b.Ras?' - '+b.Ras:'')+')'].filter(Boolean).join(' ')],['Jadwal',tgl(b.Tanggal)?fmtTgl(b.Tanggal).split(' · ')[0]+(b.Jam?' · '+esc(b.Jam):''):'-'],['Antar',b.Opsi_Antar]].filter(x=>x[1]);
+  const info=[['Anabul',[b.Nama_Hewan,b.Jenis_Hewan&&'('+b.Jenis_Hewan+(b.Ras?' - '+b.Ras:'')+')'].filter(Boolean).join(' ')],['Jadwal',tgl(b.Tanggal)?fmtTgl(b.Tanggal).split(' 路 ')[0]+(b.Jam?' 路 '+esc(b.Jam):''):'-'],['Antar',b.Opsi_Antar]].filter(x=>x[1]);
   return `<div class="border border-gray-100 rounded-2xl p-4 mb-3"><div class="flex items-start justify-between gap-2 mb-2"><div><p class="font-semibold text-gray-900 text-sm">${esc(b.Layanan||'-')}</p><p class="text-xs text-gray-400 font-mono">${esc(b.ID_Booking||'')}</p></div>${badgeStatus(b.Status)}</div><dl class="grid grid-cols-[80px_1fr] gap-y-1 text-sm">${info.map(([k,v])=>`<dt class="text-gray-500">${k}</dt><dd class="text-gray-800">${k==='Jadwal'?v:esc(v)}</dd>`).join('')}</dl><div class="flex justify-between items-center border-t border-gray-100 mt-3 pt-2"><span class="text-xs text-gray-500">Harga (estimasi)</span><span class="font-bold text-gray-900">${rp(harga(b))}</span></div></div>`;
 }
 
