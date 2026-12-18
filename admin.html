@@ -291,7 +291,8 @@
             <span id="badgeVoucherAktif" class="ml-auto bg-gray-200 text-gray-600 text-xs px-2 py-0.5 rounded-full hidden">0</span>
           </button>
           <button onclick="switchTab('customer')" class="nav-btn shrink-0 md:w-full flex items-center space-x-2 md:space-x-3 px-3 md:px-4 py-2.5 md:py-3 whitespace-nowrap rounded-xl text-sm font-medium text-gray-600 hover:bg-brand-50 hover:text-brand-600 transition" data-target="customer"><i class="fa-solid fa-address-book w-5"></i><span>Master Data</span></button>
-          <button onclick="switchTab('reminder')" class="nav-btn shrink-0 md:w-full flex items-center space-x-2 md:space-x-3 px-3 md:px-4 py-2.5 md:py-3 whitespace-nowrap rounded-xl text-sm font-medium text-gray-600 hover:bg-brand-50 hover:text-brand-600 transition" data-target="reminder"><i class="fa-solid fa-bell w-5"></i><span>Reminder</span></button>
+          <button onclick="switchTab('reminder')" class="nav-btn shrink-0 md:w-full flex items-center space-x-2 md:space-x-3 px-3 md:px-4 py-2.5 md:py-3 whitespace-nowrap rounded-xl text-sm font-medium text-gray-600 hover:bg-brand-50 hover:text-brand-600 transition" data-target="reminder"><i class="fa-solid fa-bell w-5"></i><span>Reminder Grooming</span></button>
+          <button onclick="switchTab('reminderpetshop')" class="nav-btn shrink-0 md:w-full flex items-center space-x-2 md:space-x-3 px-3 md:px-4 py-2.5 md:py-3 whitespace-nowrap rounded-xl text-sm font-medium text-gray-600 hover:bg-brand-50 hover:text-brand-600 transition" data-target="reminderpetshop"><i class="fa-solid fa-bag-shopping w-5"></i><span>Reminder Petshop</span></button>
           <button onclick="switchTab('user')" class="nav-btn shrink-0 md:w-full flex items-center space-x-2 md:space-x-3 px-3 md:px-4 py-2.5 md:py-3 whitespace-nowrap rounded-xl text-sm font-medium text-gray-600 hover:bg-brand-50 hover:text-brand-600 transition" data-target="user"><i class="fa-solid fa-user-gear w-5"></i><span>Kelola User</span></button>
         </nav>
       </div>
@@ -602,9 +603,10 @@
         </div>
       </section>
 
-<section id="tab-customer" class="tab-content space-y-4 hidden"><h2 class="text-2xl font-bold">Master Data Customer</h2><button id="btnCust" onclick="formCust(-1)" class="px-4 py-2 bg-brand-500 text-white rounded-xl text-sm font-semibold" hidden>+ Tambah customer</button> <input id="cariCust" oninput="renderCustomer()" placeholder="Cari nama, WA, atau hewan" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"><div class="bg-white rounded-2xl border border-gray-100 overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-gray-50 text-xs text-gray-500"><tr><th class="p-3">Customer</th><th class="p-3">Hewan</th><th class="p-3">Booking</th><th class="p-3">Order</th><th class="p-3">Total belanja</th><th class="p-3"></th></tr></thead><tbody id="custBody" class="divide-y divide-gray-100"></tbody></table></div><div id="custDetail"></div></section>
-<section id="tab-reminder" class="tab-content space-y-4 hidden"><h2 class="text-2xl font-bold">Reminder</h2><label class="text-sm">Jarak grooming ulang <input id="jarak" type="number" min="1" value="30" oninput="renderReminder()" class="w-20 border rounded-lg px-2 py-1"> hari</label>
-<h3 class="font-bold">Belum dikonfirmasi (hari ini dan besok)</h3><div class="bg-white rounded-2xl border border-gray-100 overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-gray-50 text-xs text-gray-500"><tr><th class="p-3">Jadwal</th><th class="p-3">Customer</th><th class="p-3">Hewan</th><th class="p-3">Layanan</th><th class="p-3"></th></tr></thead><tbody id="remDekat" class="divide-y divide-gray-100"></tbody></table></div><h3 class="font-bold">Waktunya grooming lagi</h3><div class="bg-white rounded-2xl border border-gray-100 overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-gray-50 text-xs text-gray-500"><tr><th class="p-3">Terakhir</th><th class="p-3">Customer</th><th class="p-3">Hewan</th><th class="p-3">Layanan</th><th class="p-3"></th></tr></thead><tbody id="remUlang" class="divide-y divide-gray-100"></tbody></table></div></section>
+<section id="tab-customer" class="tab-content space-y-4 hidden"><h2 class="text-2xl font-bold">Master Data Customer</h2><button id="btnCust" onclick="formCust(-1)" class="px-4 py-2 bg-brand-500 text-white rounded-xl text-sm font-semibold" hidden>+ Tambah customer</button> <input id="cariCust" oninput="renderCustomer()" placeholder="Cari nama, WA, atau hewan" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"><div class="bg-white rounded-2xl border border-gray-100 overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-gray-50 text-xs text-gray-500"><tr><th class="p-3">Customer</th><th class="p-3">Hewan</th><th class="p-3">Interval</th><th class="p-3">Booking</th><th class="p-3">Order</th><th class="p-3">Total belanja</th><th class="p-3"></th></tr></thead><tbody id="custBody" class="divide-y divide-gray-100"></tbody></table></div><div id="custDetail"></div></section>
+<section id="tab-reminder" class="tab-content space-y-4 hidden"><h2 class="text-2xl font-bold">Reminder Grooming</h2><label class="text-sm">Jarak default grooming ulang <input id="jarak" type="number" min="1" value="30" oninput="renderReminder()" class="w-20 border rounded-lg px-2 py-1"> hari <span class="text-gray-400">(dipakai kalau interval grooming customer kosong)</span></label>
+<h3 class="font-bold">Belum dikonfirmasi (hari ini dan besok)</h3><div class="bg-white rounded-2xl border border-gray-100 overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-gray-50 text-xs text-gray-500"><tr><th class="p-3">Jadwal</th><th class="p-3">Customer</th><th class="p-3">Hewan</th><th class="p-3">Layanan</th><th class="p-3"></th></tr></thead><tbody id="remDekat" class="divide-y divide-gray-100"></tbody></table></div><h3 class="font-bold">Waktunya grooming lagi</h3><div class="bg-white rounded-2xl border border-gray-100 overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-gray-50 text-xs text-gray-500"><tr><th class="p-3">Terakhir</th><th class="p-3">Customer</th><th class="p-3">Hewan</th><th class="p-3">Layanan</th><th class="p-3">Interval</th><th class="p-3"></th></tr></thead><tbody id="remUlang" class="divide-y divide-gray-100"></tbody></table></div></section>
+<section id="tab-reminderpetshop" class="tab-content space-y-4 hidden"><h2 class="text-2xl font-bold">Reminder Petshop</h2><p class="text-sm text-gray-500">Customer yang interval petshop-nya diisi di Master Data dan sudah waktunya belanja lagi (dihitung dari order terakhir yang tidak dibatalkan).</p><div class="bg-white rounded-2xl border border-gray-100 overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-gray-50 text-xs text-gray-500"><tr><th class="p-3">Belanja terakhir</th><th class="p-3">Customer</th><th class="p-3">Hewan</th><th class="p-3">Interval</th><th class="p-3">Terlambat</th><th class="p-3"></th></tr></thead><tbody id="remPetshop" class="divide-y divide-gray-100"></tbody></table></div></section>
 <section id="tab-user" class="tab-content space-y-4 hidden"><h2 class="text-2xl font-bold">Kelola User</h2><form onsubmit="simpanUser(event)" class="flex flex-wrap gap-2"><input name="nama" required placeholder="Nama" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"><input name="username" required placeholder="Username" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"><input name="password" type="password" placeholder="Password" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"><select name="role" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"><option>Admin</option><option>Owner</option><option>Groomer</option></select><button class="px-4 py-2 bg-brand-500 text-white rounded-xl text-sm font-semibold">Simpan user</button></form><p id="userInfo" class="text-sm text-gray-500"></p><div class="bg-white rounded-2xl border border-gray-100 overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-gray-50 text-xs text-gray-500"><tr><th class="p-3">Nama</th><th class="p-3">Username</th><th class="p-3">Role</th><th class="p-3"></th></tr></thead><tbody id="userBody" class="divide-y divide-gray-100"></tbody></table></div></section>
     </main>
   </div>
@@ -804,10 +806,23 @@
     function rp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
 
     // Link WhatsApp: ubah awalan 0 jadi 62
+    // Satu kolom boleh berisi beberapa nomor (pisah koma / titik koma / garis miring / "atau")
+    function splitNomor(raw) {
+      return String(raw || '').split(/[,;\/\n]|\s+atau\s+/i).map(x => x.trim()).filter(x => x.replace(/\D/g, '').length > 0);
+    }
     function waNumber(raw) {
-      let n = String(raw || '').replace(/[^0-9]/g, '');
+      let n = String(splitNomor(raw)[0] || '').replace(/[^0-9]/g, '');
       if (n.startsWith('0')) n = '62' + n.slice(1);
       return n;
+    }
+    // Tiap nomor jadi link WA sendiri-sendiri
+    function telpLinks(raw, ikon) {
+      const list = splitNomor(raw);
+      if (!list.length) return '-';
+      return list.map(n => {
+        let d = n.replace(/\D/g, ''); if (d.startsWith('0')) d = '62' + d.slice(1);
+        return `<a href="https://wa.me/${d}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-emerald-600 hover:underline font-medium">${ikon ? '<i class="fa-brands fa-whatsapp"></i> ' : ''}${esc(n)}</a>`;
+      }).join('<span class="text-gray-300">, </span>');
     }
 
     // Sub kategori produk (kosong = Kucing)
@@ -978,7 +993,7 @@
         htmlPesanan += `
           <tr class="hover:bg-gray-50/50">
             <td class="p-4 font-mono text-xs"><span class="font-bold text-gray-900">${esc(p.ID_Order)}</span><br><span class="text-gray-400">${esc(p.Timestamp)}</span></td>
-            <td class="p-4"><p class="font-semibold text-gray-900">${esc(p.Nama_Pelanggan)}</p><a href="https://wa.me/${waNumber(p.No_WA)}" target="_blank" class="text-xs text-emerald-600 hover:underline font-medium"><i class="fa-brands fa-whatsapp"></i> ${esc(p.No_WA)}</a></td>
+            <td class="p-4"><p class="font-semibold text-gray-900">${esc(p.Nama_Pelanggan)}</p><span class="text-xs">${telpLinks(p.No_WA, true)}</span></td>
             <td class="p-4"><span class="font-medium text-gray-700">${esc(p.Metode_Ambil)}</span><br><span class="text-xs text-gray-500">${esc(p.Alamat)}</span></td>
             <td class="p-4"><p class="text-xs text-gray-600 whitespace-pre-line">${esc(p.Detail_Item)}</p><p class="font-bold text-gray-900 mt-1">${rp(p.Total_Harga)}</p>${infoVoucher}</td>
             <td class="p-4">${statusBadge}</td>
@@ -1011,7 +1026,7 @@
         htmlBooking += `
           <tr class="hover:bg-gray-50/50">
             <td class="p-4 font-mono text-xs"><span class="font-bold text-gray-900">${esc(b.ID_Booking)}</span><br><span class="text-gray-400">${esc(b.Timestamp)}</span></td>
-            <td class="p-4"><p class="font-semibold text-gray-900">${esc(b.Nama_Pemilik)}</p><a href="https://wa.me/${waNumber(b.No_WA)}" target="_blank" class="text-xs text-emerald-600 hover:underline font-medium"><i class="fa-brands fa-whatsapp"></i> ${esc(b.No_WA)}</a><br><span class="text-xs text-gray-500">Hewan: <b>${esc(b.Nama_Hewan)}</b> (${esc(b.Jenis_Hewan)})</span></td>
+            <td class="p-4"><p class="font-semibold text-gray-900">${esc(b.Nama_Pemilik)}</p><span class="text-xs">${telpLinks(b.No_WA, true)}</span><br><span class="text-xs text-gray-500">Hewan: <b>${esc(b.Nama_Hewan)}</b> (${esc(b.Jenis_Hewan)})</span></td>
             <td class="p-4"><span class="px-2 py-0.5 bg-brand-50 text-brand-700 rounded text-xs font-bold">${esc(b.Divisi)}</span><br><span class="font-medium text-gray-800 text-xs mt-1 block">${esc(b.Layanan)}</span></td>
             <td class="p-4"><p class="font-bold text-gray-900">${esc(b.Tanggal)}</p><span class="text-xs text-gray-500">Pukul ${esc(b.Jam)} WIB</span><br><span class="text-xs italic text-gray-400">${esc(b.Opsi_Antar)}</span></td>
             <td class="p-4">${bStatusBadge}</td>
@@ -1647,7 +1662,7 @@
 <div class="grid grid-cols-2 gap-2"><input name="tanggal" type="date" placeholder="Tanggal" aria-label="Tanggal" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input name="jam" type="time" placeholder="Jam" aria-label="Jam" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"></div><select name="opsiAntar" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><option>Datang Langsung ke Toko</option><option>Antar-Jemput Petshop</option></select>
 <div id="listAnabul" class="grid gap-2"></div><button type="button" onclick="tambahAnabul()" class="border border-dashed border-brand-500 text-brand-600 rounded-xl py-2 text-sm font-semibold">+ Tambah anabul</button>
 <button class="bg-brand-500 text-white rounded-xl py-2 text-sm font-semibold">Simpan booking</button><button type="button" onclick="bkModal.classList.add('hidden')" class="text-sm text-gray-500">Batal</button></form></div>
-<div id="custModal" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-3"><form id="custForm" onsubmit="simpanCust(event)" class="bg-white rounded-2xl p-5 w-full max-w-md grid gap-2"><h3 class="font-bold">Data customer</h3><input name="nama" placeholder="Nama owner" aria-label="Nama owner" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"><input name="wa" placeholder="No. telp / WA" aria-label="No. telp / WA" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"><input name="alamat" placeholder="Alamat" aria-label="Alamat"  class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"><input name="hewan" placeholder="Nama anabul (pisahkan dengan koma)" aria-label="Nama anabul (pisahkan dengan koma)"  class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"><button class="bg-brand-500 text-white rounded-xl py-2 text-sm font-semibold">Simpan</button><button type="button" onclick="custModal.classList.add('hidden')" class="text-sm text-gray-500">Batal</button></form></div>
+<div id="custModal" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-3"><form id="custForm" onsubmit="simpanCust(event)" class="bg-white rounded-2xl p-5 w-full max-w-md grid gap-2"><h3 class="font-bold">Data customer</h3><input name="nama" placeholder="Nama owner" aria-label="Nama owner" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"><input type="hidden" name="waLama"><input name="wa" placeholder="No. telp / WA (lebih dari 1 nomor: pisahkan koma)" aria-label="No. telp / WA" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"><input name="alamat" placeholder="Alamat" aria-label="Alamat"  class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"><input name="hewan" placeholder="Nama anabul (pisahkan dengan koma)" aria-label="Nama anabul (pisahkan dengan koma)"  class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full"><div class="grid grid-cols-2 gap-2"><label class="text-xs text-gray-500">Interval grooming (hari)<input name="intervalGrooming" type="number" min="1" placeholder="mis. 30" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full" ></label><label class="text-xs text-gray-500">Interval petshop (hari)<input name="intervalPetshop" type="number" min="1" placeholder="mis. 14" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full" ></label></div><p class="text-[11px] text-gray-400 -mt-1">Kosongkan jika tidak perlu reminder. Otomatis masuk ke menu Reminder.</p><button class="bg-brand-500 text-white rounded-xl py-2 text-sm font-semibold">Simpan</button><button type="button" onclick="custModal.classList.add('hidden')" class="text-sm text-gray-500">Batal</button></form></div>
 <div id="custPopup" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-3" onclick="if(event.target===this)tutupCust()"><div class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-xl"><div class="p-5 pb-3 flex items-start justify-between gap-3"><div id="cpHead" class="min-w-0"></div><button onclick="tutupCust()" aria-label="Tutup" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button></div><div id="cpStat" class="px-5 grid grid-cols-3 gap-2"></div><div id="cpTabs" class="px-5 mt-3 flex border-b border-gray-200"></div><div id="cpBody" class="p-5 overflow-y-auto flex-1"></div></div></div>
 <template id="tplAnabul"><fieldset class="anabul border border-gray-200 rounded-xl p-3 grid grid-cols-2 gap-2"><input data-k="namaHewan" type="text" placeholder="Nama anabul" aria-label="Nama anabul" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><select data-k="jenisHewan" required aria-label="Jenis" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><option value="">Jenis</option><option>Kucing</option><option>Anjing</option><option>Lainnya</option></select><input data-k="usia" type="text" placeholder="Usia (mis. 2 tahun)" aria-label="Usia (mis. 2 tahun)" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input data-k="berat" type="number" placeholder="Berat badan (kg)" aria-label="Berat badan (kg)" required min="0" step="0.1" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input data-k="ras" type="text" placeholder="Ras" aria-label="Ras" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><select data-k="vaksin" required aria-label="Status vaksin" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><option value="">Status vaksin</option><option>Sudah lengkap</option><option>Belum lengkap</option><option>Belum vaksin</option></select><select data-k="layanan" required aria-label="Layanan" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"></select><button type="button" onclick="this.closest('.anabul').remove()" class="hapus text-sm text-red-600">Hapus anabul</button></fieldset></template>
 <div id="dtModal" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-3"><div id="dtBody" class="bg-white rounded-2xl p-5 w-full max-w-md max-h-[90vh] overflow-y-auto text-sm"></div></div>
@@ -1657,7 +1672,7 @@ let calBulan=new Date(new Date().getFullYear(),new Date().getMonth(),1), calPili
 const harga=b=>Number((globalData.layanan.find(l=>l.Nama_Layanan===b.Layanan)||{}).Harga||0);
 const row=(c,x='')=>`<tr ${x}>${c.map(v=>`<td class="p-3">${v}</td>`).join('')}</tr>`;
 const kosong=(t,n)=>`<tr><td colspan="${n}" class="p-4 text-center text-gray-400">${t}</td></tr>`;
-const wa=(no,pesan)=>`<a target="_blank" class="text-emerald-600 font-semibold" href="https://wa.me/${waNumber(no)}?text=${encodeURIComponent(pesan)}">Kirim WA</a>`;
+const wa=(no,pesan)=>{const l=splitNomor(no);if(!l.length)return '-';return l.map((n,i)=>{let d=n.replace(/\D/g,'');if(d.startsWith('0'))d='62'+d.slice(1);return `<a target="_blank" rel="noopener" class="text-emerald-600 font-semibold whitespace-nowrap" title="${esc(n)}" href="https://wa.me/${d}?text=${encodeURIComponent(pesan)}">Kirim WA${l.length>1?' '+(i+1)+' ('+esc(n)+')':''}</a>`;}).join('<br>');};
 
 const warna={'Menunggu Konfirmasi':'bg-amber-50 text-amber-600','Dikonfirmasi':'bg-blue-50 text-blue-600','Selesai':'bg-emerald-50 text-emerald-600','Batal':'bg-red-50 text-red-600'};
 function renderKalender(){
@@ -1695,13 +1710,14 @@ function renderRingkasan(){
 
 let master=[];
 const owner=()=>/\(owner\)/i.test($('adminRoleDisplay').textContent);
-function muatMaster(){try{google.script.run.withSuccessHandler(r=>{if(r&&r.customers){master=r.customers;renderCustomer();syncMaster();}}).withFailureHandler(()=>{}).getCustomers();}catch(e){}}
+function muatMaster(){try{google.script.run.withSuccessHandler(r=>{if(r&&r.customers){master=r.customers;renderCustomer();renderReminder();renderBadge();syncMaster();}}).withFailureHandler(()=>{}).getCustomers();}catch(e){}}
 
 /* Master data = sumber utama. Nomor HP yang sudah ada di master TIDAK diubah oleh booking/order baru.
    Nomor HP baru (belum ada di master) diambil dari transaksi pertamanya, lalu disimpan otomatis ke master. */
 function bangunCust(){
-  const map={};
-  const ambil=no=>{const k=waNumber(no);return k?(map[k]||(map[k]={nama:'',no,alamat:'',pet:new Set(),bk:[],od:[],total:0,awal:null})):null;};
+  const map={}, alias={};
+  master.forEach(m=>{if(m.dihapus)return;const k0=waNumber(m.wa);splitNomor(m.wa).forEach(n=>{const k=waNumber(n);if(k&&k0)alias[k]=k0;});});
+  const ambil=no=>{let k=waNumber(no);if(k&&alias[k])k=alias[k];return k?(map[k]||(map[k]={nama:'',no,alamat:'',pet:new Set(),bk:[],od:[],total:0,awal:null})):null;};
   const awal=(c,t,nama,alamat,hewan)=>{
     if(c.awal===null||t<c.awal){c.awal=t;c.nama=nama||c.nama;c.alamat=alamat||'';c.pet=new Set(hewan?[hewan]:[]);}
     else if(t===c.awal&&hewan)c.pet.add(hewan);
@@ -1715,11 +1731,12 @@ function bangunCust(){
     if(m.dihapus){hapus.add(k);ada.delete(k);return;}
     hapus.delete(k);ada.add(k);
     const c=map[k]||(map[k]={nama:'',no:m.wa,alamat:'',pet:new Set(),bk:[],od:[],total:0,awal:null});
-    c.nama=m.nama;c.no=m.wa;c.alamat=m.alamat;
+    c.nama=m.nama;c.no=m.wa;c.alamat=m.alamat;c.ig=Number(m.intervalGrooming)||0;c.ip=Number(m.intervalPetshop)||0;
     c.pet=new Set(String(m.hewan||'').split(',').map(x=>x.trim()).filter(Boolean));
   });
   hapus.forEach(k=>delete map[k]);
   const list=Object.entries(map).map(([k,c])=>{
+    c.key=k;c.ig=c.ig||0;c.ip=c.ip||0;
     c.total=0;
     c.bk.forEach(x=>{if(x.Status==='Selesai')c.total+=harga(x);});
     c.od.forEach(x=>{if(x.Status==='Selesai')c.total+=Number(x.Total_Harga||0);});
@@ -1748,13 +1765,13 @@ function renderCustomer(){
   const q=$('cariCust').value.toLowerCase(), boleh=owner();
   $('btnCust').hidden=!boleh;
   custList=bangunCust().filter(c=>(c.nama+' '+c.no+' '+[...c.pet]).toLowerCase().includes(q)).sort((a,b)=>b.total-a.total);
-  $('custBody').innerHTML=custList.map((c,i)=>row([`<b>${esc(c.nama)}</b><br>${esc(c.no)}<br><span class="text-gray-500">${esc(c.alamat)}</span>`,esc([...c.pet].join(', ')||'-'),c.bk.length,c.od.length,rp(c.total),boleh?`<button onclick="event.stopPropagation();formCust(${i})" class="text-brand-600 mr-3">Edit</button><button onclick="event.stopPropagation();hapusCust(${i})" class="text-red-600">Hapus</button>`:''],`class="cursor-pointer hover:bg-brand-50" onclick="detailCust(${i},'belanja')"`)).join('')||kosong('Customer tidak ditemukan.',6);
+  $('custBody').innerHTML=custList.map((c,i)=>row([`<b>${esc(c.nama)}</b><br>${telpLinks(c.no)}<br><span class="text-gray-500">${esc(c.alamat)}</span>`,esc([...c.pet].join(', ')||'-'),`<span class="text-xs whitespace-nowrap">Grooming: <b>${c.ig?c.ig+' hari':'-'}</b><br>Petshop: <b>${c.ip?c.ip+' hari':'-'}</b></span>`,c.bk.length,c.od.length,rp(c.total),boleh?`<button onclick="event.stopPropagation();formCust(${i})" class="text-brand-600 mr-3">Edit</button><button onclick="event.stopPropagation();hapusCust(${i})" class="text-red-600">Hapus</button>`:''],`class="cursor-pointer hover:bg-brand-50" onclick="detailCust(${i},'belanja')"`)).join('')||kosong('Customer tidak ditemukan.',7);
   $('custDetail').innerHTML='';
 }
 function formCust(i){
   const c=custList[i], f=$('custForm'); f.reset();
-  if(c){f.elements.nama.value=c.nama;f.elements.wa.value=c.no;f.elements.alamat.value=c.alamat;f.elements.hewan.value=[...c.pet].join(', ');}
-  f.elements.wa.readOnly=!!c; $('custModal').classList.remove('hidden');
+  if(c){f.elements.nama.value=c.nama;f.elements.wa.value=c.no;f.elements.waLama.value=c.no;f.elements.alamat.value=c.alamat;f.elements.hewan.value=[...c.pet].join(', ');f.elements.intervalGrooming.value=c.ig||'';f.elements.intervalPetshop.value=c.ip||'';}
+  $('custModal').classList.remove('hidden');
 }
 function simpanCust(e){e.preventDefault();showLoading(true,'Menyimpan...');server('saveCustomer',[Object.fromEntries(new FormData(e.target))],()=>{$('custModal').classList.add('hidden');muatMaster();});}
 function hapusCust(i){const c=custList[i];if(confirm('Hapus '+c.nama+' dari master data? Riwayat booking dan order tetap ada.'))server('deleteCustomer',[c.no],muatMaster);}
@@ -1766,7 +1783,8 @@ function badge(menu,n){
 }
 function renderBadge(){
   const p=globalData.booking.filter(b=>b.Status==='Menunggu Konfirmasi'), hari=[iso(new Date()),iso(new Date(Date.now()+864e5))];
-  badge('booking',p.length); badge('reminder',p.filter(b=>hari.includes(tgl(b.Tanggal))).length);
+  const rd=dataReminder();
+  badge('booking',p.length); badge('reminder',p.filter(b=>hari.includes(tgl(b.Tanggal))).length+rd.ulang.length); badge('reminderpetshop',rd.petshop.length);
 }
 const tglKey=v=>{const s=String(v||'');if(/Z$/.test(s)){const d=new Date(s);if(!isNaN(d))return new Date(d.getTime()+7*36e5).toISOString().slice(0,16).replace('T',' ');}const m=s.match(/\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?/);return m?m[0].replace('T',' '):s;};
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -1784,7 +1802,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('custPopup').cla
 function setCustTab(tab){
   const c=custList[custIdx]; if(!c)return;
   const pets=[...c.pet].join(', ')||'-';
-  $('cpHead').innerHTML=`<div class="min-w-0"><h3 class="text-lg font-bold text-gray-900 truncate">${esc(c.nama)}</h3><p class="text-sm text-gray-500">${esc(c.no)}${c.alamat?' · '+esc(c.alamat):''}</p><p class="text-xs text-gray-400 mt-0.5">Anabul: ${esc(pets)}</p></div>`;
+  $('cpHead').innerHTML=`<div class="min-w-0"><h3 class="text-lg font-bold text-gray-900 truncate">${esc(c.nama)}</h3><p class="text-sm text-gray-500">${telpLinks(c.no,true)}${c.alamat?' · '+esc(c.alamat):''}</p><p class="text-xs text-gray-400 mt-0.5">Interval grooming: ${c.ig?c.ig+' hari':'-'} · Interval petshop: ${c.ip?c.ip+' hari':'-'}</p><p class="text-xs text-gray-400 mt-0.5">Anabul: ${esc(pets)}</p></div>`;
   $('cpStat').innerHTML=[['Total belanja',rp(c.total)],['Order petshop',c.od.length],['Booking grooming',c.bk.length]].map(([k,v])=>`<div class="bg-gray-50 rounded-xl px-3 py-2"><p class="text-[11px] text-gray-500">${k}</p><p class="font-bold text-gray-900 text-sm">${v}</p></div>`).join('');
   const tabs=[['belanja','Riwayat Belanja',c.od.length],['grooming','Riwayat Grooming',c.bk.length]];
   $('cpTabs').innerHTML=tabs.map(([k,l,n])=>`<button onclick="setCustTab('${k}')" class="px-4 py-2 text-sm font-semibold border-b-2 ${k===tab?'border-brand-500 text-brand-600':'border-transparent text-gray-500 hover:text-gray-700'}">${l} <span class="ml-1 text-xs bg-gray-100 text-gray-600 rounded-full px-1.5">${n}</span></button>`).join('');
@@ -1802,14 +1820,41 @@ function kartuBooking(b){
   return `<div class="border border-gray-100 rounded-2xl p-4 mb-3"><div class="flex items-start justify-between gap-2 mb-2"><div><p class="font-semibold text-gray-900 text-sm">${esc(b.Layanan||'-')}</p><p class="text-xs text-gray-400 font-mono">${esc(b.ID_Booking||'')}</p></div>${badgeStatus(b.Status)}</div><dl class="grid grid-cols-[80px_1fr] gap-y-1 text-sm">${info.map(([k,v])=>`<dt class="text-gray-500">${k}</dt><dd class="text-gray-800">${k==='Jadwal'?v:esc(v)}</dd>`).join('')}</dl><div class="flex justify-between items-center border-t border-gray-100 mt-3 pt-2"><span class="text-xs text-gray-500">Harga (estimasi)</span><span class="font-bold text-gray-900">${rp(harga(b))}</span></div></div>`;
 }
 
+const tglOrder=v=>{const t=tglKey(v),m=t.match(/^(\d{2})\/(\d{2})\/(\d{4})/);return m?`${m[3]}-${m[2]}-${m[1]}`:t.slice(0,10);};
+const selisihHari=(dari,ke)=>Math.round((new Date(ke+'T00:00')-new Date(dari+'T00:00'))/864e5);
+const tambahHari=(t,n)=>iso(new Date(new Date(t+'T00:00').getTime()+n*864e5));
+// Hitung daftar reminder (dipakai tabel & badge)
+function dataReminder(){
+  const now=iso(new Date()), aktif=b=>!['Batal','Selesai'].includes(b.Status);
+  const custs=bangunCust(), byKey={};
+  custs.forEach(c=>{byKey[c.key]=c;splitNomor(c.no).forEach(n=>{const k=waNumber(n);if(k&&!byKey[k])byKey[k]=c;});});
+  const cari=no=>byKey[waNumber(no)];
+  // Grooming ulang: dihitung per anabul dari booking grooming terakhir berstatus Selesai
+  const last={}, sudah=new Set(), key=b=>(cari(b.No_WA)?.key||waNumber(b.No_WA))+'|'+String(b.Nama_Hewan).toLowerCase();
+  globalData.booking.filter(b=>b.Divisi==='Grooming').forEach(b=>{if(aktif(b)&&tgl(b.Tanggal)>=now)sudah.add(key(b));if(b.Status==='Selesai'&&(!last[key(b)]||tgl(b.Tanggal)>tgl(last[key(b)].Tanggal)))last[key(b)]=b;});
+  const dflt=Number($('jarak').value)||30;
+  const ulang=Object.entries(last).filter(([k])=>!sudah.has(k)).map(([,b])=>{
+    const c=cari(b.No_WA), iv=(c&&c.ig)||dflt, tempo=tambahHari(tgl(b.Tanggal),iv);
+    return {b,c,iv,tempo,custom:!!(c&&c.ig)};
+  }).filter(x=>x.tempo<=now).sort((p,q)=>p.tempo.localeCompare(q.tempo));
+  // Petshop: customer dengan interval petshop, dihitung dari order terakhir yang tidak dibatalkan
+  const petshop=[];
+  custs.filter(c=>c.ip>0).forEach(c=>{
+    const od=c.od.filter(o=>o.Status!=='Batal').map(o=>({o,t:tglOrder(o.Timestamp)})).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.t)).sort((p,q)=>q.t.localeCompare(p.t));
+    if(!od.length)return;
+    const tempo=tambahHari(od[0].t,c.ip);
+    if(tempo<=now)petshop.push({c,terakhir:od[0].t,iv:c.ip,tempo,telat:selisihHari(tempo,now)});
+  });
+  petshop.sort((p,q)=>q.telat-p.telat);
+  return {ulang,petshop};
+}
 function renderReminder(){
-  const now=iso(new Date()), besok=iso(new Date(Date.now()+864e5)), aktif=b=>!['Batal','Selesai'].includes(b.Status);
+  const now=iso(new Date()), besok=iso(new Date(Date.now()+864e5));
   const baris=(b,p)=>row([esc(tgl(b.Tanggal)),esc(b.Nama_Pemilik),esc(b.Nama_Hewan),esc(b.Layanan),wa(b.No_WA,p)]);
   $('remDekat').innerHTML=globalData.booking.filter(b=>b.Status==='Menunggu Konfirmasi'&&[now,besok].includes(tgl(b.Tanggal))).map(b=>baris(b,`Halo ${b.Nama_Pemilik}, kami ingatkan jadwal ${b.Layanan} untuk ${b.Nama_Hewan} pada ${tgl(b.Tanggal)}. Terima kasih, Laras Satwa Graha.`)).join('')||kosong('Tidak ada jadwal dekat.',5);
-  const last={}, sudah=new Set(), key=b=>waNumber(b.No_WA)+'|'+String(b.Nama_Hewan).toLowerCase();
-  globalData.booking.filter(b=>b.Divisi==='Grooming').forEach(b=>{if(aktif(b)&&tgl(b.Tanggal)>=now)sudah.add(key(b));if(b.Status==='Selesai'&&(!last[key(b)]||tgl(b.Tanggal)>tgl(last[key(b)].Tanggal)))last[key(b)]=b;});
-  const batas=iso(new Date(Date.now()-($('jarak').value||30)*864e5));
-  $('remUlang').innerHTML=Object.entries(last).filter(([k,b])=>!sudah.has(k)&&tgl(b.Tanggal)<=batas).map(([,b])=>baris(b,`Halo ${b.Nama_Pemilik}, sudah waktunya ${b.Nama_Hewan} grooming lagi. Mau kami jadwalkan? Laras Satwa Graha`)).join('')||kosong('Belum ada yang jatuh tempo. Dihitung dari booking berstatus Selesai.',5);
+  const d=dataReminder();
+  $('remUlang').innerHTML=d.ulang.map(({b,iv,custom})=>row([esc(tgl(b.Tanggal)),esc(b.Nama_Pemilik),esc(b.Nama_Hewan),esc(b.Layanan),`<span class="text-xs whitespace-nowrap">${iv} hari${custom?'':' <span class="text-gray-400">(default)</span>'}</span>`,wa(b.No_WA,`Halo ${b.Nama_Pemilik}, sudah waktunya ${b.Nama_Hewan} grooming lagi. Mau kami jadwalkan? Laras Satwa Graha`)])).join('')||kosong('Belum ada yang jatuh tempo. Dihitung dari booking berstatus Selesai.',6);
+  $('remPetshop').innerHTML=d.petshop.map(({c,terakhir,iv,telat})=>row([esc(fmtTgl(terakhir)),`<b>${esc(c.nama)}</b>`,esc([...c.pet].join(', ')||'-'),`<span class="text-xs whitespace-nowrap">${iv} hari</span>`,telat>0?`<span class="text-red-600 font-semibold whitespace-nowrap">${telat} hari</span>`:'<span class="text-amber-600 font-semibold">Hari ini</span>',wa(c.no,`Halo ${c.nama}, sudah ${iv} hari sejak belanja terakhir di Laras Satwa Graha${c.pet.size?', kebutuhan '+[...c.pet].join(', ')+' masih aman?':'. Kebutuhan anabul masih aman?'} Kami siap bantu kalau mau order lagi.`)])).join('')||kosong('Belum ada yang jatuh tempo. Isi interval petshop di Master Data (Edit customer), dihitung dari order terakhir.',6);
 }
 
 function server(fn,args,ok){
