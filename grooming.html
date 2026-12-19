@@ -19,11 +19,26 @@
 <script>
 const DIVISI='Grooming', $=id=>document.getElementById(id), rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
 let layanan=[], waAdmin='6281380802098', voucher=null; // voucher: {kode, nominal, tipe}
+  function cocok(l,j){
+  const t=((l.jenis||'')+' '+l.nama).toLowerCase();
+  const k=t.includes('kucing'), a=t.includes('anjing');
+  if(!k&&!a)return true; // layanan umum, muncul untuk semua
+  return j==='Kucing'?k:j==='Anjing'?a:false;
+}
+function isi(el){
+  const j=el.querySelector('[data-k="jenisHewan"]').value,
+        sel=el.querySelector('[data-k="layanan"]'), lama=sel.value;
+  sel.innerHTML='';
+  sel.add(new Option('-- Pilih layanan --',''));
+  layanan.filter(l=>cocok(l,j)).forEach(l=>sel.add(new Option(l.nama+' - '+rp(l.harga),l.nama)));
+  sel.value=[...sel.options].some(o=>o.value===lama)?lama:'';
+  hitung();
+}
 function tambah(){
   const el=$('tpl').content.firstElementChild.cloneNode(true), sel=el.querySelector('[data-k="layanan"]');
-  sel.add(new Option('-- Pilih layanan --',''));
-  layanan.forEach(l=>sel.add(new Option(l.nama+' - '+rp(l.harga),l.nama)));
   sel.onchange=hitung;
+  el.querySelector('[data-k="jenisHewan"]').onchange=()=>isi(el);
+  isi(el);
   const h=el.querySelector('.hapus');
   if($('list').children.length)h.onclick=()=>{el.remove();nomori();hitung();};else h.remove();
   $('list').appendChild(el);nomori();
