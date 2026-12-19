@@ -508,8 +508,8 @@
       <section id="tab-voucher" class="tab-content space-y-6 hidden">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 class="text-2xl font-bold text-gray-900">Voucher Potongan Harga</h2>
-            <p class="text-sm text-gray-500">Buat kode voucher unik. Satu kode hanya bisa dipakai sekali, lalu otomatis hangus.</p>
+            <h2 class="text-2xl font-bold text-gray-900">Voucher Potongan Harga (%)</h2>
+            <p class="text-sm text-gray-500">Buat kode voucher unik berupa potongan persentase dari total belanja. Satu kode hanya bisa dipakai sekali, lalu otomatis hangus.</p>
           </div>
           <button onclick="loadDashboardData()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-sm font-medium transition flex items-center space-x-2 w-fit">
             <i class="fa-solid fa-rotate"></i><span>Refresh Data</span>
@@ -525,8 +525,8 @@
               <input type="number" id="vcJumlah" min="1" max="100" value="10" required class="w-full px-3 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm">
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-1">Potongan per Kode (Rp)</label>
-              <input type="number" id="vcNominal" min="1000" step="500" value="10000" required class="w-full px-3 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-1">Potongan per Kode (%)</label>
+              <input type="number" id="vcNominal" min="1" max="100" step="1" value="10" required class="w-full px-3 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm">
             </div>
             <button type="submit" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-semibold transition shadow-sm">
               <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Buat Voucher
@@ -1006,7 +1006,7 @@
           <tr class="hover:bg-gray-50/50">
             <td class="p-4 font-mono text-xs"><span class="font-bold text-gray-900">${esc(b.ID_Booking)}</span><br><span class="text-gray-400">${esc(b.Timestamp)}</span></td>
             <td class="p-4"><p class="font-semibold text-gray-900">${esc(b.Nama_Pemilik)}</p><span class="text-xs">${telpLinks(b.No_WA, true)}</span><br><span class="text-xs text-gray-500">Hewan: <b>${esc(b.Nama_Hewan)}</b> (${esc(b.Jenis_Hewan)})</span></td>
-            <td class="p-4"><span class="px-2 py-0.5 bg-brand-50 text-brand-700 rounded text-xs font-bold">${esc(b.Divisi)}</span><br><span class="font-medium text-gray-800 text-xs mt-1 block">${esc(b.Layanan)}</span></td>
+            <td class="p-4"><span class="px-2 py-0.5 bg-brand-50 text-brand-700 rounded text-xs font-bold">${esc(b.Divisi)}</span><br><span class="font-medium text-gray-800 text-xs mt-1 block">${esc(b.Layanan)}</span>${Number(b.Potongan)>0?`<span class="text-[11px] text-emerald-600 font-semibold"><i class="fa-solid fa-ticket"></i> ${esc(b.Kode_Voucher)} (- ${rp(b.Potongan)})</span>`:''}</td>
             <td class="p-4"><p class="font-bold text-gray-900">${esc(b.Tanggal)}</p><span class="text-xs text-gray-500">Pukul ${esc(b.Jam)} WIB</span><br><span class="text-xs italic text-gray-400">${esc(b.Opsi_Antar)}</span></td>
             <td class="p-4">${bStatusBadge}</td>
             <td class="p-4 text-center">
@@ -1483,6 +1483,12 @@
     }
 
     // ===== VOUCHER =====
+    // Voucher baru bertipe 'persen'; voucher lama (tanpa Tipe) tetap tampil sebagai nominal Rupiah
+    function labelPotongan(v) {
+      const tipe = String(v.Tipe || '').trim().toLowerCase();
+      return tipe === 'persen' ? (Number(v.Potongan) || 0) + '%' : rp(v.Potongan);
+    }
+
     function renderVoucherTable() {
       const filter = document.getElementById('vcFilter').value;
       const semua = globalData.voucher || [];
@@ -1517,7 +1523,7 @@
         return `
           <tr class="hover:bg-gray-50/50">
             <td class="p-4 font-mono font-bold text-gray-900 ${aktif ? '' : 'line-through text-gray-400'}">${esc(v.Kode)}</td>
-            <td class="p-4 font-bold text-gray-900">${rp(v.Potongan)}</td>
+            <td class="p-4 font-bold text-gray-900">${labelPotongan(v)}</td>
             <td class="p-4">${badgeStatus}</td>
             <td class="p-4 text-xs text-gray-600">${esc(v.DipakaiOleh || '-')}</td>
             <td class="p-4 text-xs text-gray-500">${esc(v.TglPakai || '-')}</td>
@@ -1537,8 +1543,8 @@
       const nominal = Number(document.getElementById('vcNominal').value);
 
       if (!(jumlah >= 1 && jumlah <= 100)) { alert("Jumlah voucher harus 1 sampai 100."); return; }
-      if (!(nominal > 0)) { alert("Nominal potongan harus lebih dari 0."); return; }
-      if (!confirm('Buat ' + jumlah + ' kode voucher, masing-masing potongan ' + rp(nominal) + '?')) return;
+      if (!(nominal >= 1 && nominal <= 100)) { alert("Persentase potongan harus 1 sampai 100."); return; }
+      if (!confirm('Buat ' + jumlah + ' kode voucher, masing-masing potongan ' + nominal + '%?')) return;
 
       showLoading(true, "Membuat voucher...");
       google.script.run
@@ -1546,7 +1552,7 @@
           showLoading(false);
           if (res.success) {
             newVoucherCodes = res.kodes;
-            document.getElementById('voucherResultTitle').innerText = res.kodes.length + ' voucher berhasil dibuat (potongan ' + rp(nominal) + ' per kode)';
+            document.getElementById('voucherResultTitle').innerText = res.kodes.length + ' voucher berhasil dibuat (potongan ' + nominal + '% per kode)';
             document.getElementById('voucherResultText').value = res.kodes.join('\n');
             document.getElementById('voucherResult').classList.remove('hidden');
             loadDashboardData(true);
@@ -1558,7 +1564,7 @@
           showLoading(false);
           alert("Gagal membuat voucher: " + err.message);
         })
-        .createVouchers(jumlah, nominal);
+        .createVouchers(jumlah, nominal, 'persen');
     }
 
     function copyAllNewVouchers() {
@@ -1660,6 +1666,8 @@
 const $=id=>document.getElementById(id), tgl=v=>String(v||'').slice(0,10), iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let calBulan=new Date(new Date().getFullYear(),new Date().getMonth(),1), calPilih=iso(new Date()), sumJenis='booking', custList=[], userList=[];
 const harga=b=>Number((globalData.layanan.find(l=>l.Nama_Layanan===b.Layanan)||{}).Harga||0);
+// harga setelah potongan voucher booking (kolom Potongan di Data_Booking, kosong untuk booking lama)
+const hargaNet=b=>Math.max(0,harga(b)-(Number(b.Potongan)||0));
 const row=(c,x='')=>`<tr ${x}>${c.map(v=>`<td class="p-3">${v}</td>`).join('')}</tr>`;
 const kosong=(t,n)=>`<tr><td colspan="${n}" class="p-4 text-center text-gray-400">${t}</td></tr>`;
 const wa=(no,pesan)=>{const l=splitNomor(no);if(!l.length)return '-';return l.map((n,i)=>{const d=waDigits(n);return `<a target="_blank" rel="noopener" class="text-emerald-600 font-semibold whitespace-nowrap" title="${esc(n)}" href="https://wa.me/${d}?text=${encodeURIComponent(pesan)}">Kirim WA${l.length>1?' '+(i+1)+' ('+esc(n)+')':''}</a>`;}).join('<br>');};
@@ -1691,11 +1699,11 @@ function renderRingkasan(){
   const bln=$('sumBulan').value, pas=v=>!bln||tgl(v).startsWith(bln);
   const bk=globalData.booking.filter(b=>pas(b.Tanggal)), od=globalData.pesanan.filter(p=>pas(p.Timestamp));
   const gr=bk.filter(b=>b.Divisi==='Grooming'&&b.Status!=='Batal'), ov=od.filter(p=>p.Status!=='Batal');
-  const data={booking:['Semua booking',bk.length,bk],order:['Order customer',od.length,od],grooming:['Total booking grooming (estimasi)',rp(gr.reduce((t,b)=>t+harga(b),0)),gr],omzet:['Total harga order',rp(ov.reduce((t,p)=>t+Number(p.Total_Harga||0),0)),ov]};
+  const data={booking:['Semua booking',bk.length,bk],order:['Order customer',od.length,od],grooming:['Total booking grooming (estimasi)',rp(gr.reduce((t,b)=>t+hargaNet(b),0)),gr],omzet:['Total harga order',rp(ov.reduce((t,p)=>t+Number(p.Total_Harga||0),0)),ov]};
   $('sumCards').innerHTML=Object.entries(data).map(([k,v])=>`<button onclick="sumJenis='${k}';renderRingkasan()" class="text-left bg-white p-4 rounded-2xl border ${k===sumJenis?'border-brand-500':'border-gray-100'}"><p class="text-xs text-gray-500">${v[0]}</p><p class="text-xl font-bold">${v[1]}</p></button>`).join('');
   const [judul,,list]=data[sumJenis];
   $('sumTitle').textContent='Detail: '+judul;
-  $('sumBody').innerHTML=list.map(x=>x.ID_Booking?row([esc(x.ID_Booking),esc(tgl(x.Tanggal)),esc(x.Nama_Pemilik),esc(x.Layanan+' ('+x.Nama_Hewan+')'),esc(x.Status),rp(harga(x))]):row([esc(x.ID_Order),esc(x.Timestamp),esc(x.Nama_Pelanggan),esc(x.Detail_Item),esc(x.Status),rp(x.Total_Harga)])).join('')||kosong('Belum ada data di periode ini.',6);
+  $('sumBody').innerHTML=list.map(x=>x.ID_Booking?row([esc(x.ID_Booking),esc(tgl(x.Tanggal)),esc(x.Nama_Pemilik),esc(x.Layanan+' ('+x.Nama_Hewan+')'),esc(x.Status),rp(hargaNet(x))+(Number(x.Potongan)>0?'<br><span class="text-[11px] text-emerald-600">voucher '+esc(x.Kode_Voucher)+'</span>':'')]):row([esc(x.ID_Order),esc(x.Timestamp),esc(x.Nama_Pelanggan),esc(x.Detail_Item),esc(x.Status),rp(x.Total_Harga)])).join('')||kosong('Belum ada data di periode ini.',6);
 }
 
 let master=[];
@@ -1754,7 +1762,7 @@ function bangunCust(){
   const list=Object.entries(map).map(([k,c])=>{
     c.key=k;c.ig=c.ig||0;c.ip=c.ip||0;
     c.total=0;
-    c.bk.forEach(x=>{if(x.Status==='Selesai')c.total+=harga(x);});
+    c.bk.forEach(x=>{if(x.Status==='Selesai')c.total+=hargaNet(x);});
     c.od.forEach(x=>{if(x.Status==='Selesai')c.total+=Number(x.Total_Harga||0);});
     c.bk.sort((p,q)=>tglKey(q.Tanggal).localeCompare(tglKey(p.Tanggal))||String(q.Jam||'').localeCompare(String(p.Jam||'')));
     c.od.sort((p,q)=>String(tglKey(q.Timestamp)).localeCompare(tglKey(p.Timestamp)));
