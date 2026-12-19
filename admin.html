@@ -1067,6 +1067,7 @@
       input.focus();
     }
 
+    let lastSigProd = '';
     function renderProdukTable() {
       const semua = globalData.produk || [];
       const keyword = document.getElementById('prodSearch').value.trim().toLowerCase();
@@ -1091,6 +1092,10 @@
 
       document.getElementById('prodCount').innerText = 'Menampilkan ' + list.length + ' dari ' + semua.length + ' produk';
 
+      // lewati kalau data, filter, dan pencarian sama dengan render sebelumnya (hemat ratusan baris DOM tiap auto-refresh)
+      const sigProd = prodSub + '|' + keyword + '|' + JSON.stringify(semua);
+      if (sigProd === lastSigProd) return;
+      lastSigProd = sigProd;
       const tb = document.getElementById('tableProdukBody');
       if (semua.length === 0) {
         tb.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-gray-400">Belum ada produk.</td></tr>`;
@@ -1141,20 +1146,21 @@
         .updateOrderStatus(idOrder, status);
     }
 
-    function updateStatusBooking(idBooking, status) {
-      showLoading(true, "Memperbarui status booking...");
+    // Ubah booking langsung di layar (optimistis), simpan ke server di latar belakang.
+    // Kalau server gagal, nilai dikembalikan dan muncul pesan. Tidak ada reload seluruh data.
+    let pendingBk = 0;
+    function refreshBookingViews() { renderKalender(); renderRingkasan(); renderCustomer(); renderReminder(); renderBadge(); }
+    function ubahBookingOptimis(idBooking, field, nilai, fn) {
+      const b = globalData.booking.find(x => String(x.ID_Booking) === String(idBooking));
+      if (!b) return;
+      const lama = b[field];
+      b[field] = nilai; pendingBk++; refreshBookingViews();
+      const balik = msg => { b[field] = lama; refreshBookingViews(); alert(msg); };
       google.script.run
-        .withSuccessHandler(res => {
-          showLoading(false);
-          if (!res.success) alert(res.message);
-          else loadDashboardData();
-        })
-        .withFailureHandler(err => {
-          showLoading(false);
-          alert("Gagal: " + err.message);
-        })
-        .updateBookingStatus(idBooking, status);
+        .withSuccessHandler(res => { pendingBk--; if (!res || res.success === false) balik((res && res.message) || 'Gagal menyimpan'); })
+        .withFailureHandler(err => { pendingBk--; balik('Gagal: ' + ((err && err.message) || err)); })[fn](idBooking, nilai);
     }
+    function updateStatusBooking(idBooking, status) { ubahBookingOptimis(idBooking, 'Status', status, 'updateBookingStatus'); }
 
     // PRODUCT MODAL & SAVE
     function previewFoto() {
@@ -1606,6 +1612,7 @@
     // Auto-refresh tiap 30 detik (dilewati kalau lagi buka form atau milih status)
     setInterval(function () {
       if (!currentUser) return;
+      if (pendingBk > 0) return; // jangan timpa perubahan yang masih dikirim
       if (!document.getElementById('productModal').classList.contains('hidden')) return;
       if (!document.getElementById('serviceModal').classList.contains('hidden')) return;
       if (!document.getElementById('promoModal').classList.contains('hidden')) return;
@@ -1863,7 +1870,7 @@ const selisihHari=(dari,ke)=>Math.round((new Date(ke+'T00:00')-new Date(dari+'T0
 const tambahHari=(t,n)=>iso(new Date(new Date(t+'T00:00').getTime()+n*864e5));
 // Hitung daftar reminder (dipakai tabel & badge)
 function dataReminder(){
-  const now=iso(new Date()), aktif=b=>!['Batal','Selesai'].includes(b.Status);
+  const now=iso(new Date()), besok=tambahHari(now,1), aktif=b=>!['Batal','Selesai'].includes(b.Status);
   const custs=bangunCust(), byKey={};
   custs.forEach(c=>{byKey[c.key]=c;splitNomor(c.no).forEach(n=>{const k=waNumber(n);if(k&&!byKey[k])byKey[k]=c;});});
   const cari=no=>byKey[waNumber(no)];
@@ -1873,15 +1880,16 @@ function dataReminder(){
   const dflt=Number($('jarak').value)||30;
   const ulang=Object.entries(last).filter(([k])=>!sudah.has(k)).map(([,b])=>{
     const c=cari(b.No_WA), iv=(c&&c.ig)||dflt, tempo=tambahHari(tgl(b.Tanggal),iv);
-    return {b,c,iv,tempo,custom:!!(c&&c.ig)};
-  }).filter(x=>x.tempo<=now).sort((p,q)=>p.tempo.localeCompare(q.tempo));
-  // Petshop: customer dengan interval petshop, dihitung dari order terakhir yang tidak dibatalkan
+    return {b,c,iv,tempo,telat:selisihHari(tempo,now),custom:!!(c&&c.ig)};
+  }).filter(x=>x.tempo<=besok).sort(  // muncul mulai H-1 sebelum jatuh tempo
+(p,q)=>p.tempo.localeCompare(q.tempo));
+  // Petshop: sama dengan grooming, dihitung dari order terakhir berstatus Selesai, muncul mulai H-1
   const petshop=[];
   custs.filter(c=>c.ip>0).forEach(c=>{
-    const od=c.od.filter(o=>o.Status!=='Batal').map(o=>({o,t:tglOrder(o.Timestamp)})).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.t)).sort((p,q)=>q.t.localeCompare(p.t));
+    const od=c.od.filter(o=>o.Status==='Selesai').map(o=>({o,t:tglOrder(o.Timestamp)})).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.t)).sort((p,q)=>q.t.localeCompare(p.t));
     if(!od.length)return;
     const tempo=tambahHari(od[0].t,c.ip);
-    if(tempo<=now)petshop.push({c,terakhir:od[0].t,iv:c.ip,tempo,telat:selisihHari(tempo,now)});
+    if(tempo<=besok)petshop.push({c,terakhir:od[0].t,iv:c.ip,tempo,telat:selisihHari(tempo,now)});
   });
   petshop.sort((p,q)=>q.telat-p.telat);
   return {ulang,petshop};
@@ -1891,8 +1899,8 @@ function renderReminder(){
   const baris=(b,p)=>row([esc(tgl(b.Tanggal)),esc(b.Nama_Pemilik),esc(b.Nama_Hewan),esc(b.Layanan),wa(b.No_WA,p)]);
   $('remDekat').innerHTML=globalData.booking.filter(b=>b.Status==='Menunggu Konfirmasi'&&[now,besok].includes(tgl(b.Tanggal))).map(b=>baris(b,`Halo ${b.Nama_Pemilik}, kami ingatkan jadwal ${b.Layanan} untuk ${b.Nama_Hewan} pada ${tgl(b.Tanggal)}. Terima kasih, Laras Satwa Graha.`)).join('')||kosong('Tidak ada jadwal dekat.',5);
   const d=dataReminder();
-  $('remUlang').innerHTML=d.ulang.map(({b,iv,custom})=>row([esc(tgl(b.Tanggal)),esc(b.Nama_Pemilik),esc(b.Nama_Hewan),esc(b.Layanan),`<span class="text-xs whitespace-nowrap">${iv} hari${custom?'':' <span class="text-gray-400">(default)</span>'}</span>`,wa(b.No_WA,`Halo ${b.Nama_Pemilik}, sudah waktunya ${b.Nama_Hewan} grooming lagi. Mau kami jadwalkan? Laras Satwa Graha`)])).join('')||kosong('Belum ada yang jatuh tempo. Dihitung dari booking berstatus Selesai.',6);
-  $('remPetshop').innerHTML=d.petshop.map(({c,terakhir,iv,telat})=>row([esc(fmtTgl(terakhir)),`<b>${esc(c.nama)}</b>`,esc([...c.pet].join(', ')||'-'),`<span class="text-xs whitespace-nowrap">${iv} hari</span>`,telat>0?`<span class="text-red-600 font-semibold whitespace-nowrap">${telat} hari</span>`:'<span class="text-amber-600 font-semibold">Hari ini</span>',wa(c.no,`Halo ${c.nama}, sudah ${iv} hari sejak belanja terakhir di Laras Satwa Graha${c.pet.size?', kebutuhan '+[...c.pet].join(', ')+' masih aman?':'. Kebutuhan anabul masih aman?'} Kami siap bantu kalau mau order lagi.`)])).join('')||kosong('Belum ada yang jatuh tempo. Isi interval petshop di Master Data (Edit customer), dihitung dari order terakhir.',6);
+  $('remUlang').innerHTML=d.ulang.map(({b,iv,custom,telat})=>row([esc(tgl(b.Tanggal)),esc(b.Nama_Pemilik),esc(b.Nama_Hewan),esc(b.Layanan),`<span class="text-xs whitespace-nowrap">${iv} hari${custom?'':' <span class="text-gray-400">(default)</span>'}<br>${telat<0?'<span class="text-amber-600 font-semibold">Besok (H-1)</span>':telat===0?'<span class="text-amber-600 font-semibold">Hari ini</span>':`<span class="text-red-600 font-semibold">Telat ${telat} hari</span>`}</span>`,wa(b.No_WA,`Halo ${b.Nama_Pemilik}, sudah waktunya ${b.Nama_Hewan} grooming lagi. Mau kami jadwalkan? Laras Satwa Graha`)])).join('')||kosong('Belum ada yang jatuh tempo. Dihitung dari booking berstatus Selesai.',6);
+  $('remPetshop').innerHTML=d.petshop.map(({c,terakhir,iv,telat})=>row([esc(fmtTgl(terakhir)),`<b>${esc(c.nama)}</b>`,esc([...c.pet].join(', ')||'-'),`<span class="text-xs whitespace-nowrap">${iv} hari</span>`,telat<0?'<span class="text-amber-600 font-semibold whitespace-nowrap">Besok (H-1)</span>':telat===0?'<span class="text-amber-600 font-semibold">Hari ini</span>':`<span class="text-red-600 font-semibold whitespace-nowrap">Telat ${telat} hari</span>`,wa(c.no,`Halo ${c.nama}, sudah ${iv} hari sejak belanja terakhir di Laras Satwa Graha${c.pet.size?', kebutuhan '+[...c.pet].join(', ')+' masih aman?':'. Kebutuhan anabul masih aman?'} Kami siap bantu kalau mau order lagi.`)])).join('')||kosong('Belum ada yang jatuh tempo. Isi interval petshop di Master Data (Edit customer), dihitung dari order terakhir berstatus Selesai.',6);
 }
 
 function server(fn,args,ok){
@@ -1920,8 +1928,8 @@ function simpanEditBooking(e){
   e.preventDefault();
   const b=globalData.booking[ebIdx], v=$('ebLayanan').value;
   if(!v||v===b.Layanan){$('ebModal').classList.add('hidden');return;}
-  showLoading(true,'Menyimpan...');
-  server('updateBookingLayanan',[b.ID_Booking,v],()=>{$('ebModal').classList.add('hidden');loadDashboardData();});
+  $('ebModal').classList.add('hidden');
+  ubahBookingOptimis(b.ID_Booking,'Layanan',v,'updateBookingLayanan');
 }
 function bukaBooking(){$('bkForm').reset();$('bkForm').elements.tanggal.value=calPilih;$('listAnabul').innerHTML='';tambahAnabul();$('bkModal').classList.remove('hidden');}
 function simpanBooking(e){
@@ -1937,7 +1945,7 @@ function hapusUser(i){const u=userList[i].username;if(confirm('Hapus user '+u+'?
 document.querySelector('[data-target="user"]').addEventListener('click',()=>{$('userInfo').textContent='Daftar user muncul setelah fungsi backend dipasang.';muatUser();});
 
 const renderLama=renderDashboard;
-renderDashboard=function(){renderLama();renderKalender();renderRingkasan();renderCustomer();renderReminder();renderBadge();muatMaster();};
+renderDashboard=function(){renderLama();renderKalender();renderRingkasan();renderCustomer();renderReminder();renderBadge();if(!window.__masterTs||Date.now()-window.__masterTs>3e5){window.__masterTs=Date.now();muatMaster();}};
 </script>
 </body>
 </html>
