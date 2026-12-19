@@ -573,7 +573,7 @@
         </div>
       </section>
 
-<section id="tab-customer" class="tab-content space-y-4 hidden"><h2 class="text-2xl font-bold">Master Data Customer</h2><button id="btnCust" onclick="formCust(-1)" class="px-4 py-2 bg-brand-500 text-white rounded-xl text-sm font-semibold" hidden>+ Tambah customer</button> <input id="cariCust" oninput="renderCustomer()" placeholder="Cari nama, WA, atau hewan" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"><div class="bg-white rounded-2xl border border-gray-100 overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-gray-50 text-xs text-gray-500"><tr><th class="p-3">Customer</th><th class="p-3">Hewan</th><th class="p-3">Interval</th><th class="p-3">Booking</th><th class="p-3">Order</th><th class="p-3">Total belanja</th><th class="p-3"></th></tr></thead><tbody id="custBody" class="divide-y divide-gray-100"></tbody></table></div><div id="custDetail"></div></section>
+<section id="tab-customer" class="tab-content space-y-4 hidden"><h2 class="text-2xl font-bold">Master Data Customer</h2><button id="btnCust" onclick="formCust(-1)" class="px-4 py-2 bg-brand-500 text-white rounded-xl text-sm font-semibold" hidden>+ Tambah customer</button> <input id="cariCust" oninput="renderCustomer()" placeholder="Cari nama, WA, atau hewan" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"> <span id="custTotal" class="text-sm text-gray-600 ml-1"></span><div class="bg-white rounded-2xl border border-gray-100 overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-gray-50 text-xs text-gray-500"><tr><th class="p-3">Customer</th><th class="p-3">Hewan</th><th class="p-3">Interval</th><th class="p-3">Booking</th><th class="p-3">Order</th><th class="p-3">Total belanja</th><th class="p-3"></th></tr></thead><tbody id="custBody" class="divide-y divide-gray-100"></tbody></table></div><div id="custDetail"></div></section>
 <section id="tab-reminder" class="tab-content space-y-4 hidden"><h2 class="text-2xl font-bold">Reminder Grooming</h2><label class="text-sm">Jarak default grooming ulang <input id="jarak" type="number" min="1" value="30" oninput="renderReminder()" class="w-20 border rounded-lg px-2 py-1"> hari <span class="text-gray-400">(dipakai kalau interval grooming customer kosong)</span></label>
 <h3 class="font-bold">Belum dikonfirmasi (hari ini dan besok)</h3><div class="bg-white rounded-2xl border border-gray-100 overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-gray-50 text-xs text-gray-500"><tr><th class="p-3">Jadwal</th><th class="p-3">Customer</th><th class="p-3">Hewan</th><th class="p-3">Layanan</th><th class="p-3"></th></tr></thead><tbody id="remDekat" class="divide-y divide-gray-100"></tbody></table></div><h3 class="font-bold">Waktunya grooming lagi</h3><div class="bg-white rounded-2xl border border-gray-100 overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-gray-50 text-xs text-gray-500"><tr><th class="p-3">Terakhir</th><th class="p-3">Customer</th><th class="p-3">Hewan</th><th class="p-3">Layanan</th><th class="p-3">Interval</th><th class="p-3"></th></tr></thead><tbody id="remUlang" class="divide-y divide-gray-100"></tbody></table></div></section>
 <section id="tab-reminderpetshop" class="tab-content space-y-4 hidden"><h2 class="text-2xl font-bold">Reminder Petshop</h2><p class="text-sm text-gray-500">Customer yang interval petshop-nya diisi di Master Data dan sudah waktunya belanja lagi (dihitung dari order terakhir yang tidak dibatalkan).</p><div class="bg-white rounded-2xl border border-gray-100 overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-gray-50 text-xs text-gray-500"><tr><th class="p-3">Belanja terakhir</th><th class="p-3">Customer</th><th class="p-3">Hewan</th><th class="p-3">Interval</th><th class="p-3">Terlambat</th><th class="p-3"></th></tr></thead><tbody id="remPetshop" class="divide-y divide-gray-100"></tbody></table></div></section>
@@ -1709,6 +1709,13 @@ function muatMaster(){try{google.script.run.withSuccessHandler(r=>{if(r&&r.custo
 
 /* Master data = sumber utama. Nomor HP yang sudah ada di master TIDAK diubah oleh booking/order baru.
    Nomor HP baru (belum ada di master) diambil dari transaksi pertamanya, lalu disimpan otomatis ke master. */
+/* Customer baru = terdaftar kurang dari 7 hari (zona WIB). Setelah 7 hari penanda hilang otomatis. */
+function customerBaru(tg){
+  const m=String(tg||'').match(/(\d{4})-(\d{2})-(\d{2})/); if(!m)return false;
+  const w=new Date(Date.now()+7*36e5), hariIni=Date.UTC(w.getUTCFullYear(),w.getUTCMonth(),w.getUTCDate());
+  const selisih=Math.round((hariIni-Date.UTC(+m[1],+m[2]-1,+m[3]))/864e5);
+  return selisih>=0&&selisih<7;
+}
 function bangunCust(){
   const map={}, alias={};
   master.forEach(m=>{if(m.dihapus)return;const k0=waNumber(m.wa);splitNomor(m.wa).forEach(n=>{const k=waNumber(n);if(k&&k0)alias[k]=k0;});});
@@ -1730,7 +1737,7 @@ function bangunCust(){
     const c=map[k]||(map[k]={nama:'',no:m.wa,alamat:'',pet:new Set(),bk:[],od:[],total:0,awal:null});
     if(!terlihat[k]){
       terlihat[k]=true;
-      c.nama=m.nama;c.no=m.wa;c.alamat=m.alamat;c.ig=Number(m.intervalGrooming)||0;c.ip=Number(m.intervalPetshop)||0;
+      c.nama=m.nama;c.no=m.wa;c.alamat=m.alamat;c.dibuat=m.tglDaftar||m.dibuat||m.createdAt||m.Tgl_Daftar||m.timestamp||m.Timestamp||'';c.ig=Number(m.intervalGrooming)||0;c.ip=Number(m.intervalPetshop)||0;
       c.pet=new Set(pets);c.det=det.slice();
     }else{
       // nomor sama tapi format beda (0818.. / 818.. / +62 818..): gabungkan, jangan saling timpa
@@ -1752,6 +1759,9 @@ function bangunCust(){
     c.bk.sort((p,q)=>tglKey(q.Tanggal).localeCompare(tglKey(p.Tanggal))||String(q.Jam||'').localeCompare(String(p.Jam||'')));
     c.od.sort((p,q)=>String(tglKey(q.Timestamp)).localeCompare(tglKey(p.Timestamp)));
     c.baru=!ada.has(k);
+    const tg=tglKey(c.dibuat||c.awal||'');
+    c.tglDaftar=tg;
+    c.newCust=customerBaru(tg);
     return c;
   });
   return list;
@@ -1773,8 +1783,11 @@ function syncMaster(){
 function renderCustomer(){
   const q=$('cariCust').value.toLowerCase(), boleh=owner();
   $('btnCust').hidden=!boleh;
-  custList=bangunCust().filter(c=>(c.nama+' '+c.no+' '+[...c.pet]).toLowerCase().includes(q)).sort((a,b)=>b.total-a.total);
-  $('custBody').innerHTML=custList.map((c,i)=>row([`<b>${esc(c.nama)}</b><br>${telpLinks(c.no)}<br><span class="text-gray-500">${esc(c.alamat)}</span>`,petCell(c),`<span class="text-xs whitespace-nowrap">Grooming: <b>${c.ig?c.ig+' hari':'-'}</b><br>Petshop: <b>${c.ip?c.ip+' hari':'-'}</b></span>`,c.bk.length,c.od.length,rp(c.total),boleh?`<button onclick="event.stopPropagation();formCust(${i})" class="text-brand-600 mr-3">Edit</button><button onclick="event.stopPropagation();hapusCust(${i})" class="text-red-600">Hapus</button>`:''],`class="cursor-pointer hover:bg-brand-50" onclick="detailCust(${i},'belanja')"`)).join('')||kosong('Customer tidak ditemukan.',7);
+  const semuaCust=bangunCust();
+  custList=semuaCust.filter(c=>(c.nama+' '+c.no+' '+[...c.pet]).toLowerCase().includes(q)).sort((a,b)=>b.total-a.total);
+  const jmlBaru=semuaCust.filter(c=>c.newCust).length;
+  $('custTotal').innerHTML=(q?`Menampilkan <b>${custList.length}</b> dari <b>${semuaCust.length}</b> customer`:`Total: <b>${semuaCust.length}</b> customer`)+(jmlBaru?` <span class="text-green-700">(${jmlBaru} baru)</span>`:'');
+  $('custBody').innerHTML=custList.map((c,i)=>row([`<b>${esc(c.nama)}</b>${c.newCust?' <span class="ml-1 px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 text-[10px] font-bold align-middle whitespace-nowrap">NEW</span>':''}<br>${telpLinks(c.no)}<br><span class="text-gray-500">${esc(c.alamat)}</span>`,petCell(c),`<span class="text-xs whitespace-nowrap">Grooming: <b>${c.ig?c.ig+' hari':'-'}</b><br>Petshop: <b>${c.ip?c.ip+' hari':'-'}</b></span>`,c.bk.length,c.od.length,rp(c.total),boleh?`<button onclick="event.stopPropagation();formCust(${i})" class="text-brand-600 mr-3">Edit</button><button onclick="event.stopPropagation();hapusCust(${i})" class="text-red-600">Hapus</button>`:''],`class="cursor-pointer hover:bg-brand-50" onclick="detailCust(${i},'belanja')"`)).join('')||kosong('Customer tidak ditemukan.',7);
   $('custDetail').innerHTML='';
 }
 function detailHewanCust(c){
