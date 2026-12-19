@@ -12,51 +12,66 @@
 <div class="grid grid-cols-2 gap-2"><label>Tanggal Kedatangan<input class="f" name="tanggal" type="date" required></label><label>Opsi Antar-Jemput<select class="f" name="opsiAntar"><option value="Datang Langsung ke Toko">Datang ke Toko</option><option value="Antar-Jemput Petshop">Antar-Jemput (+Ongkir)</option></select></label></div>
 <b>Data Hewan &amp; Layanan</b><div id="list" class="grid gap-2"></div>
 <button type="button" onclick="tambah()" class="border border-dashed border-blue-500 text-blue-600 font-semibold rounded-xl py-2">+ Tambah Hewan Lain</button>
-<div class="bg-gray-50 rounded-xl p-3 flex justify-between"><span class="text-xs text-gray-500"><span id="jumlah">1</span> hewan &middot; estimasi total (belum termasuk ongkir)</span><b id="total">Rp 0</b></div>
+<div class="grid gap-1.5 text-xs border-t pt-3"><label class="font-semibold text-gray-600">Kode Voucher</label><div class="flex gap-2"><input id="voucherInput" placeholder="Masukkan kode voucher" autocomplete="off" autocapitalize="characters" class="f !mt-0 flex-1"><button type="button" id="voucherBtn" onclick="voucherAction()" class="px-4 bg-gray-900 text-white rounded-xl font-semibold text-xs shrink-0">Pakai</button></div><p id="voucherMsg" class="hidden text-[11px]"></p></div>
+<div class="bg-gray-50 rounded-xl p-3 grid gap-1"><div class="flex justify-between text-xs text-gray-500"><span>Subtotal (<span id="jumlah">1</span> hewan)</span><span id="subtotal">Rp 0</span></div><div id="rowVoucher" class="hidden justify-between text-xs text-emerald-600 font-semibold"><span>Potongan voucher</span><span id="potongan">- Rp 0</span></div><div class="flex justify-between"><span class="text-xs text-gray-500">Estimasi total (belum termasuk ongkir)</span><b id="total">Rp 0</b></div></div>
 <button id="btn" disabled class="bg-blue-600 disabled:opacity-50 text-white font-semibold rounded-xl py-3">Memuat layanan...</button></form></main>
 <template id="tpl"><fieldset class="border rounded-xl p-3 grid grid-cols-2 gap-2"><b class="judul col-span-2"></b><label><span class="w">Nama Anabul</span><input class="f" data-k="namaHewan" required pattern=".*\S.*" placeholder="Misal: Miko"></label><label>Jenis Hewan<select class="f" data-k="jenisHewan"><option>Kucing</option><option>Anjing</option><option>Lainnya</option></select></label><label>Usia<input class="f" data-k="usia" placeholder="Mis. 2 tahun"></label><label>Berat Badan (kg)<input class="f" data-k="berat" type="number" min="0" step="0.1" placeholder="Mis. 4.5"></label><label>Ras<input class="f" data-k="ras" placeholder="Mis. Persia"></label><label>Status Vaksin<select class="f" data-k="vaksin"><option value="">-- Pilih --</option><option>Sudah lengkap</option><option>Belum lengkap</option><option>Belum vaksin</option></select></label><label class="col-span-2">Layanan Dipilih<select class="f" data-k="layanan" required></select></label><button type="button" class="hapus col-span-2 text-red-600 text-xs">Hapus hewan</button></fieldset></template>
 <script>
 const DIVISI='Grooming', $=id=>document.getElementById(id), rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
-let layanan=[], waAdmin='6281380802098';
-function cocok(l,j){
-  const t=((l.jenis||'')+' '+l.nama).toLowerCase();
-  const k=t.includes('kucing'), a=t.includes('anjing');
-  if(!k&&!a)return true; // layanan umum, muncul untuk semua
-  return j==='Kucing'?k:j==='Anjing'?a:false;
-}
-function isi(el){
-  const j=el.querySelector('[data-k="jenisHewan"]').value,
-        sel=el.querySelector('[data-k="layanan"]'), lama=sel.value;
-  sel.innerHTML='';
-  sel.add(new Option('-- Pilih layanan --',''));
-  layanan.filter(l=>cocok(l,j)).forEach(l=>sel.add(new Option(l.nama+' - '+rp(l.harga),l.nama)));
-  sel.value=[...sel.options].some(o=>o.value===lama)?lama:'';
-  hitung();
-}
+let layanan=[], waAdmin='6281380802098', voucher=null; // voucher: {kode, nominal, tipe}
 function tambah(){
   const el=$('tpl').content.firstElementChild.cloneNode(true), sel=el.querySelector('[data-k="layanan"]');
+  sel.add(new Option('-- Pilih layanan --',''));
+  layanan.forEach(l=>sel.add(new Option(l.nama+' - '+rp(l.harga),l.nama)));
   sel.onchange=hitung;
-  el.querySelector('[data-k="jenisHewan"]').onchange=()=>isi(el);
-  isi(el);
   const h=el.querySelector('.hapus');
   if($('list').children.length)h.onclick=()=>{el.remove();nomori();hitung();};else h.remove();
   $('list').appendChild(el);nomori();
 }
 function nomori(){document.querySelectorAll('.judul').forEach((j,i)=>j.textContent='Hewan '+(i+1));$('jumlah').textContent=$('list').children.length;}
-function hitung(){$('total').textContent=rp([...document.querySelectorAll('[data-k="layanan"]')].reduce((t,s)=>t+Number((layanan.find(l=>l.nama===s.value)||{}).harga||0),0));}
+function subtotal(){return [...document.querySelectorAll('[data-k="layanan"]')].reduce((t,s)=>t+Number((layanan.find(l=>l.nama===s.value)||{}).harga||0),0);}
+function potongan(sub){if(!voucher)return 0;return voucher.tipe==='persen'?Math.min(Math.round(sub*Math.min(voucher.nominal,100)/100),sub):Math.min(voucher.nominal,sub);}
+function hitung(){
+  const sub=subtotal(), pot=potongan(sub);
+  $('subtotal').textContent=rp(sub);$('potongan').textContent='- '+rp(pot);
+  $('rowVoucher').classList.toggle('hidden',pot<=0);$('rowVoucher').classList.toggle('flex',pot>0);
+  $('total').textContent=rp(sub-pot);
+  if(voucher)setVoucherMsg('Voucher dipakai'+(voucher.tipe==='persen'?' ('+voucher.nominal+'%)':'')+', potongan '+rp(pot),true);
+}
+function setVoucherMsg(t,ok){const el=$('voucherMsg');if(!t){el.classList.add('hidden');el.textContent='';return;}el.textContent=t;el.className='text-[11px] '+(ok?'text-emerald-600 font-semibold':'text-red-600');}
+function resetVoucher(){
+  voucher=null;$('voucherInput').value='';$('voucherInput').readOnly=false;
+  $('voucherBtn').textContent='Pakai';$('voucherBtn').className='px-4 bg-gray-900 text-white rounded-xl font-semibold text-xs shrink-0';
+  setVoucherMsg('',false);hitung();
+}
+function voucherAction(){
+  if(voucher){resetVoucher();return;}
+  const kode=$('voucherInput').value.trim().toUpperCase().replace(/\s+/g,'');
+  if(!kode){setVoucherMsg('Masukkan kode voucher dulu',false);return;}
+  const b=$('voucherBtn');b.disabled=true;b.textContent='Cek...';
+  google.script.run.withSuccessHandler(r=>{
+    b.disabled=false;
+    if(r&&r.valid){
+      voucher={kode:r.kode,nominal:Number(r.nominal),tipe:r.tipe||'nominal'};
+      $('voucherInput').value=voucher.kode;$('voucherInput').readOnly=true;
+      b.textContent='Lepas';b.className='px-4 bg-white text-red-600 border border-red-200 rounded-xl font-semibold text-xs shrink-0';
+      hitung();
+    }else{b.textContent='Pakai';setVoucherMsg((r&&r.message)||'Voucher tidak valid',false);}
+  }).withFailureHandler(x=>{b.disabled=false;b.textContent='Pakai';setVoucherMsg('Gagal mengecek voucher: '+x.message,false);}).cekVoucher(kode);
+}
 function tombol(siap,teks){$('btn').disabled=!siap;$('btn').textContent=teks;}
 function kirim(e){
   e.preventDefault();
   const d=Object.fromEntries(new FormData(e.target));
-  d.divisi=DIVISI; d.jam='-';
+  d.divisi=DIVISI; d.jam='-'; d.voucher=voucher?voucher.kode:'';
   d.hewan=[...$('list').children].map(el=>Object.fromEntries([...el.querySelectorAll('[data-k]')].map(x=>[x.dataset.k,x.value.trim()])));
   tombol(false,'Menyimpan...');
-  const gagal=m=>{tombol(true,'Konfirmasi Booking Sekarang');alert('Gagal booking: '+m);};
+  const gagal=m=>{tombol(true,'Konfirmasi Booking Sekarang');alert('Gagal booking: '+m);if(/voucher/i.test(m))resetVoucher();};
   google.script.run.withSuccessHandler(r=>{
     if(!r.success)return gagal(r.message);
-    const teks='Halo Admin Laras Satwa Graha,\n\nSaya ingin konfirmasi booking '+DIVISI+':\n*ID:* '+r.ids.join(', ')+'\n*Nama:* '+d.namaPemilik+'\n*Alamat:* '+d.alamat+'\n*Hewan:*\n'+d.hewan.map(h=>'- '+h.namaHewan+' ('+[h.jenisHewan,h.ras,h.usia,h.berat&&h.berat+' kg',h.vaksin&&'vaksin: '+h.vaksin].filter(Boolean).join(', ')+'): '+h.layanan+' ('+rp((layanan.find(l=>l.nama===h.layanan)||{}).harga||0)+')').join('\n')+'\n*Tanggal:* '+d.tanggal+'\n*Opsi:* '+d.opsiAntar+'\n*Estimasi Total:* '+$('total').textContent;
+    const teks='Halo Admin Laras Satwa Graha,\n\nSaya ingin konfirmasi booking '+DIVISI+':\n*ID:* '+r.ids.join(', ')+'\n*Nama:* '+d.namaPemilik+'\n*Alamat:* '+d.alamat+'\n*Hewan:*\n'+d.hewan.map(h=>'- '+h.namaHewan+' ('+[h.jenisHewan,h.ras,h.usia,h.berat&&h.berat+' kg',h.vaksin&&'vaksin: '+h.vaksin].filter(Boolean).join(', ')+'): '+h.layanan+' ('+rp((layanan.find(l=>l.nama===h.layanan)||{}).harga||0)+')').join('\n')+'\n*Tanggal:* '+d.tanggal+'\n*Opsi:* '+d.opsiAntar+(r.potongan>0?'\n*Voucher '+r.kodeVoucher+':* - '+rp(r.potongan):'')+'\n*Estimasi Total:* '+rp(r.total!=null?r.total:subtotal()-potongan(subtotal()));
     alert('Booking berhasil dicatat! Mengalihkan ke WhatsApp admin...');
-    e.target.reset();$('list').innerHTML='';tambah();hitung();tombol(true,'Konfirmasi Booking Sekarang');
+    e.target.reset();$('list').innerHTML='';tambah();resetVoucher();tombol(true,'Konfirmasi Booking Sekarang');
     location.href='https://wa.me/'+waAdmin+'?text='+encodeURIComponent(teks);
   }).withFailureHandler(x=>gagal(x.message)).submitBookingMulti(d);
 }
