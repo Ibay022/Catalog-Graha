@@ -437,7 +437,7 @@ document.querySelectorAll('.js-logo').forEach(function (img) { img.src = LOGO_SR
 
 let catalogData = { produk: [], layanan: [], promo: [], waAdmin: "6281234567890" };
 let cart = {};            // { id: { ...produk, qty } }
-let voucher = null;       // { kode, nominal } setelah kode divalidasi server
+let voucher = null;       // { kode, nominal, tipe } setelah kode divalidasi server (tipe: 'persen' atau 'nominal')
 let currentKategori = 'Semua';
 let currentSub = 'Kucing';   // Sub kategori aktif: Kucing / Anjing
 let modalProdId = null;
@@ -495,10 +495,16 @@ function hargaJual(p) { return isPromo(p) ? Number(p.hargaPromo) : Number(p.harg
 function subOf(p) { return String(p.subKategori || '').trim().toLowerCase() === 'anjing' ? 'Anjing' : 'Kucing'; }
 function persenDiskon(p) { return Math.round((1 - Number(p.hargaPromo) / Number(p.harga)) * 100); }
 
+// Potongan voucher dalam Rupiah (persen dari subtotal, atau nominal tetap untuk voucher lama)
+function hitungPotonganVoucher(v, subtotal) {
+if (v.tipe === 'persen') return Math.min(Math.round(subtotal * Math.min(v.nominal, 100) / 100), subtotal);
+return Math.min(v.nominal, subtotal);
+}
+
 // Subtotal (harga jual x qty), potongan voucher, dan total bayar
 function getCartTotals() {
 const subtotal = Object.values(cart).reduce(function (s, i) { return s + i.qty * hargaJual(i); }, 0);
-const potongan = voucher ? Math.min(voucher.nominal, subtotal) : 0;
+const potongan = voucher ? hitungPotonganVoucher(voucher, subtotal) : 0;
 return { subtotal: subtotal, potongan: potongan, total: subtotal - potongan };
 }
 
@@ -1084,7 +1090,7 @@ input.value = voucher.kode;
 input.readOnly = true;
 btn.innerText = 'Lepas';
 btn.className = 'px-4 py-2 bg-white text-red-600 border border-red-200 rounded-lg font-semibold text-xs shrink-0 transition';
-setVoucherMsg('Voucher dipakai, potongan ' + rp(getCartTotals().potongan), true);
+setVoucherMsg('Voucher dipakai' + (voucher.tipe === 'persen' ? ' (' + voucher.nominal + '%)' : '') + ', potongan ' + rp(getCartTotals().potongan), true);
 } else {
 input.readOnly = false;
 btn.innerText = 'Pakai';
@@ -1118,7 +1124,7 @@ google.script.run
 .withSuccessHandler(function (res) {
 btn.disabled = false;
 if (res && res.valid) {
-voucher = { kode: res.kode, nominal: Number(res.nominal) };
+voucher = { kode: res.kode, nominal: Number(res.nominal), tipe: res.tipe || 'nominal' };
 renderCartList();
 } else {
 btn.innerText = 'Pakai';
