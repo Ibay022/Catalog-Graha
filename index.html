@@ -606,14 +606,35 @@ loadCatalog(true);
 };
 
 function loadCatalog(withSpinner) {
-if (withSpinner) showLoading(true, "Memuat katalog & layanan...");
+// Tampilkan dulu katalog terakhir dari penyimpanan browser (instan), lalu perbarui diam-diam dari server.
+var KEY = 'lsg_katalog_v1', rawLama = null, dariCache = false;
+try { rawLama = localStorage.getItem(KEY); } catch (e) { rawLama = null; }
+if (withSpinner && rawLama) {
+try {
+var cached = JSON.parse(rawLama);
+if (cached && cached.produk && cached.produk.length) {
+catalogData = cached;
+renderPromo(Array.isArray(cached.promo) ? cached.promo : PROMO_FALLBACK);
+refreshChips();
+renderProduk();
+dariCache = true;
+}
+} catch (e) { dariCache = false; }
+}
+if (withSpinner && !dariCache) showLoading(true, "Memuat katalog & layanan...");
 google.script.run
 .withSuccessHandler(function (res) {
+var raw = '';
+try { raw = JSON.stringify(res); } catch (e) { raw = ''; }
+var sama = raw && raw === rawLama && (dariCache || !withSpinner);
+if (!sama) {
 catalogData = res;
 renderPromo(Array.isArray(res.promo) ? res.promo : PROMO_FALLBACK);
 refreshChips();
 renderProduk();
-if (withSpinner) showLoading(false);
+try { if (raw) localStorage.setItem(KEY, raw); } catch (e) {}
+}
+if (withSpinner && !dariCache) showLoading(false);
 })
 .withFailureHandler(function (err) {
 if (!promoSig) {
@@ -621,7 +642,7 @@ document.getElementById('promoSection').classList.add('hidden');
 const promoShell = document.querySelector('.promo-home-shell');
 if (promoShell) promoShell.classList.add('hidden');
 }
-if (withSpinner) {
+if (withSpinner && !dariCache) {
 showLoading(false);
 alert("Gagal memuat data: " + err.message);
 }
