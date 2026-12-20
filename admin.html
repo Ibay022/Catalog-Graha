@@ -1651,7 +1651,7 @@
 </script>
 <div id="ebModal" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-3"><form onsubmit="simpanEditBooking(event)" class="bg-white rounded-2xl p-5 w-full max-w-sm grid gap-3"><h3 class="font-bold">Edit layanan booking</h3><p id="ebInfo" class="text-sm text-gray-500"></p><label class="text-sm">Layanan<select id="ebLayanan" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full mt-1"></select></label><p class="text-xs text-gray-400 -mt-1">Harga estimasi mengikuti layanan yang dipilih.</p><button class="bg-brand-500 text-white rounded-xl py-2 text-sm font-semibold">Simpan</button><button type="button" onclick="ebModal.classList.add('hidden')" class="text-sm text-gray-500">Batal</button></form></div>
 <div id="bkModal" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-3"><form id="bkForm" onsubmit="simpanBooking(event)" class="bg-white rounded-2xl p-5 w-full max-w-lg max-h-[90vh] overflow-y-auto grid gap-3">
-<h3 class="font-bold">Input booking</h3><div class="grid grid-cols-2 gap-2"><input name="nama" type="text" placeholder="Nama owner" aria-label="Nama owner" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input name="wa" type="tel" placeholder="No. telp / WA" aria-label="No. telp / WA" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"></div><input name="alamat" type="text" placeholder="Alamat" aria-label="Alamat" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0">
+<h3 class="font-bold">Input booking</h3><div class="relative"><input id="bkCari" type="search" autocomplete="off" placeholder="Cari customer lama (nama, no. WA, atau nama anabul)" aria-label="Cari customer lama" oninput="cariCustBooking()" onfocus="cariCustBooking()" onkeydown="if(event.key==='Enter'){event.preventDefault();const b=$('bkHasil').querySelector('button');if(b)b.click();}" class="border border-brand-500 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><div id="bkHasil" class="hidden absolute z-10 left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-56 overflow-y-auto"></div><p class="text-xs text-gray-400 mt-1">Customer lama: cari di sini, data otomatis terisi. Customer baru: kosongkan, isi manual di bawah.</p></div><div class="grid grid-cols-2 gap-2"><input name="nama" type="text" placeholder="Nama owner" aria-label="Nama owner" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input name="wa" type="tel" placeholder="No. telp / WA" aria-label="No. telp / WA" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"></div><input name="alamat" type="text" placeholder="Alamat" aria-label="Alamat" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0">
 <div class="grid grid-cols-2 gap-2"><input name="tanggal" type="date" placeholder="Tanggal" aria-label="Tanggal" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input name="jam" type="time" placeholder="Jam" aria-label="Jam" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"></div><select name="opsiAntar" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><option>Datang Langsung ke Toko</option><option>Antar-Jemput Petshop</option></select>
 <div id="listAnabul" class="grid gap-2"></div><button type="button" onclick="tambahAnabul()" class="border border-dashed border-brand-500 text-brand-600 rounded-xl py-2 text-sm font-semibold">+ Tambah anabul</button>
 <button class="bg-brand-500 text-white rounded-xl py-2 text-sm font-semibold">Simpan booking</button><button type="button" onclick="bkModal.classList.add('hidden')" class="text-sm text-gray-500">Batal</button></form></div>
@@ -1929,10 +1929,10 @@ function server(fn,args,ok){
   const gagal=e=>{showLoading(false);alert('Gagal: '+(e&&e.message||'fungsi '+fn+' belum ada di backend'));};
   try{google.script.run.withSuccessHandler(r=>{showLoading(false);r&&r.success===false?alert(r.message):ok(r);}).withFailureHandler(gagal)[fn](...args);}catch(e){gagal();}
 }
-function tambahAnabul(){
+function tambahAnabul(keepHapus){
   const el=$('tplAnabul').content.firstElementChild.cloneNode(true);
   el.querySelector('[data-k="layanan"]').innerHTML='<option value="">Pilih layanan</option>'+globalData.layanan.filter(l=>l.Status==='Aktif').map(l=>`<option value="${esc(l.Nama_Layanan)}">${esc(l.Nama_Layanan)}</option>`).join('');
-  if(!$('listAnabul').children.length)el.querySelector('.hapus').remove();
+  if(!keepHapus&&!$('listAnabul').children.length)el.querySelector('.hapus').remove();
   $('listAnabul').appendChild(el);
 }
 let ebIdx=-1;
@@ -1953,11 +1953,37 @@ function simpanEditBooking(e){
   $('ebModal').classList.add('hidden');
   ubahBookingOptimis(b.ID_Booking,'Layanan',v,'updateBookingLayanan');
 }
-function bukaBooking(){$('bkForm').reset();$('bkForm').elements.tanggal.value=calPilih;$('listAnabul').innerHTML='';tambahAnabul();$('bkModal').classList.remove('hidden');}
+let bkCust=[];
+function bukaBooking(){$('bkForm').reset();$('bkForm').elements.tanggal.value=calPilih;$('listAnabul').innerHTML='';tambahAnabul();bkCust=bangunCust();$('bkHasil').classList.add('hidden');$('bkModal').classList.remove('hidden');}
+function cariCustBooking(){
+  const q=$('bkCari').value.trim().toLowerCase(), box=$('bkHasil');
+  if(!q){box.classList.add('hidden');return;}
+  const qd=q.replace(/\D/g,'').replace(/^(62|0)/,'');
+  const hasil=bkCust.filter(c=>(c.nama+' '+[...c.pet].join(' ')).toLowerCase().includes(q)||(qd.length>=3&&splitNomor(c.no).some(n=>waDigits(n).includes(qd)))).sort((a,b)=>String(a.nama).localeCompare(String(b.nama))).slice(0,8);
+  box.innerHTML=hasil.map(c=>`<button type="button" onclick="pilihCustBooking(${bkCust.indexOf(c)})" class="block w-full text-left px-3 py-2 text-sm hover:bg-brand-50 border-b border-gray-50 last:border-0"><b>${esc(c.nama)}</b> <span class="text-gray-500">${esc(splitNomor(c.no)[0]||c.no)}</span><br><span class="text-xs text-gray-500">${esc([...c.pet].join(', ')||'Belum ada data anabul')}</span></button>`).join('')||'<p class="px-3 py-2 text-sm text-gray-400">Customer tidak ditemukan. Isi manual di bawah untuk customer baru.</p>';
+  box.classList.remove('hidden');
+}
+function pilihCustBooking(i){
+  const c=bkCust[i], f=$('bkForm'); if(!c)return;
+  f.elements.nama.value=c.nama||''; f.elements.wa.value=splitNomor(c.no)[0]||c.no||''; f.elements.alamat.value=c.alamat||'';
+  $('listAnabul').innerHTML='';
+  const det=detailHewanCust(c);
+  if(!det.length)tambahAnabul();
+  det.forEach(d=>{
+    tambahAnabul(det.length>1);
+    $('listAnabul').lastElementChild.querySelectorAll('[data-k]').forEach(x=>{
+      if(x.dataset.k==='layanan')return;
+      const v=d[x.dataset.k]; if(v!==undefined&&v!==null&&v!=='')x.value=v;
+    });
+  });
+  $('bkCari').value=c.nama||''; $('bkHasil').classList.add('hidden');
+}
+document.addEventListener('click',e=>{if(!e.target.closest('#bkCari,#bkHasil'))$('bkHasil').classList.add('hidden');});
 function simpanBooking(e){
   e.preventDefault();
   const d=Object.fromEntries(new FormData(e.target));
   d.hewan=[...$('listAnabul').children].map(el=>{const h={};el.querySelectorAll('[data-k]').forEach(x=>h[x.dataset.k]=x.value);h.divisi=(globalData.layanan.find(l=>l.Nama_Layanan===h.layanan)||{}).Divisi;return h;});
+  if(!d.hewan.length){alert('Minimal satu anabul.');return;}
   showLoading(true,'Menyimpan...');
   server('adminAddBooking',[d],()=>{$('bkModal').classList.add('hidden');calPilih=d.tanggal;calBulan=new Date(d.tanggal.slice(0,7)+'-01T00:00');loadDashboardData();});
 }
