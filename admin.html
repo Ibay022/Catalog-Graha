@@ -275,7 +275,10 @@
             <span id="badgePesananBaru" class="ml-auto bg-brand-500 text-white text-xs px-2 py-0.5 rounded-full hidden">0</span>
           </button>
           <button onclick="switchTab('booking')" class="nav-btn shrink-0 md:w-full flex items-center space-x-2 md:space-x-3 px-3 md:px-4 py-2.5 md:py-3 whitespace-nowrap rounded-xl text-sm font-medium text-gray-600 hover:bg-brand-50 hover:text-brand-600 transition" data-target="booking">
-            <i class="fa-solid fa-calendar-check w-5"></i><span>Jadwal Booking</span>
+            <i class="fa-solid fa-calendar-check w-5"></i><span>Booking Grooming</span>
+          </button>
+          <button onclick="switchTab('bookingklinik')" class="nav-btn shrink-0 md:w-full flex items-center space-x-2 md:space-x-3 px-3 md:px-4 py-2.5 md:py-3 whitespace-nowrap rounded-xl text-sm font-medium text-gray-600 hover:bg-brand-50 hover:text-brand-600 transition" data-target="bookingklinik">
+            <i class="fa-solid fa-stethoscope w-5"></i><span>Booking Klinik</span>
           </button>
           <button onclick="switchTab('produk')" class="nav-btn shrink-0 md:w-full flex items-center space-x-2 md:space-x-3 px-3 md:px-4 py-2.5 md:py-3 whitespace-nowrap rounded-xl text-sm font-medium text-gray-600 hover:bg-brand-50 hover:text-brand-600 transition" data-target="produk">
             <i class="fa-solid fa-box-open w-5"></i><span>Kelola Produk</span>
@@ -358,7 +361,7 @@
       <section id="tab-booking" class="tab-content space-y-6 hidden">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 class="text-2xl font-bold text-gray-900">Jadwal Booking Grooming & Klinik</h2>
+            <h2 id="bkJudul" class="text-2xl font-bold text-gray-900">Jadwal Booking Grooming</h2>
             <p class="text-sm text-gray-500">Pantau jadwal kedatangan hewan dan konfirmasi status booking.</p>
           </div>
           <button onclick="loadDashboardData()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-sm font-medium transition flex items-center space-x-2 w-fit">
@@ -899,7 +902,13 @@
     // NAVIGATION TABS
     function switchTab(targetTab) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`tab-${targetTab}`).classList.remove('hidden');
+      const bookingKlinik = targetTab === 'bookingklinik';
+      document.getElementById(`tab-${bookingKlinik ? 'booking' : targetTab}`).classList.remove('hidden');
+      if (bookingKlinik || targetTab === 'booking') {
+        bkDivisi = bookingKlinik ? 'Klinik' : 'Grooming';
+        document.getElementById('bkJudul').textContent = 'Jadwal Booking ' + bkDivisi;
+        renderKalender();
+      }
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.remove('bg-brand-50', 'text-brand-600', 'font-semibold');
@@ -1651,7 +1660,7 @@
 </script>
 <div id="ebModal" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-3"><form onsubmit="simpanEditBooking(event)" class="bg-white rounded-2xl p-5 w-full max-w-sm grid gap-3"><h3 class="font-bold">Edit layanan booking</h3><p id="ebInfo" class="text-sm text-gray-500"></p><label class="text-sm">Layanan<select id="ebLayanan" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full mt-1"></select></label><p class="text-xs text-gray-400 -mt-1">Harga estimasi mengikuti layanan yang dipilih.</p><button class="bg-brand-500 text-white rounded-xl py-2 text-sm font-semibold">Simpan</button><button type="button" onclick="ebModal.classList.add('hidden')" class="text-sm text-gray-500">Batal</button></form></div>
 <div id="bkModal" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-3"><form id="bkForm" onsubmit="simpanBooking(event)" class="bg-white rounded-2xl p-5 w-full max-w-lg max-h-[90vh] overflow-y-auto grid gap-3">
-<h3 class="font-bold">Input booking</h3><div class="relative"><input id="bkCari" type="search" autocomplete="off" placeholder="Cari customer lama (nama, no. WA, atau nama anabul)" aria-label="Cari customer lama" oninput="cariCustBooking()" onfocus="cariCustBooking()" onkeydown="if(event.key==='Enter'){event.preventDefault();const b=$('bkHasil').querySelector('button');if(b)b.click();}" class="border border-brand-500 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><div id="bkHasil" class="hidden absolute z-10 left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-56 overflow-y-auto"></div><p class="text-xs text-gray-400 mt-1">Customer lama: cari di sini, data otomatis terisi. Customer baru: kosongkan, isi manual di bawah.</p></div><div class="grid grid-cols-2 gap-2"><input name="nama" type="text" placeholder="Nama owner" aria-label="Nama owner" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input name="wa" type="tel" placeholder="No. telp / WA" aria-label="No. telp / WA" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"></div><input name="alamat" type="text" placeholder="Alamat" aria-label="Alamat" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0">
+<h3 class="font-bold">Input booking <span id="bkJenis"></span></h3><div class="relative"><input id="bkCari" type="search" autocomplete="off" placeholder="Cari customer lama (nama, no. WA, atau nama anabul)" aria-label="Cari customer lama" oninput="cariCustBooking()" onfocus="cariCustBooking()" onkeydown="if(event.key==='Enter'){event.preventDefault();const b=$('bkHasil').querySelector('button');if(b)b.click();}" class="border border-brand-500 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><div id="bkHasil" class="hidden absolute z-10 left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-56 overflow-y-auto"></div><p class="text-xs text-gray-400 mt-1">Customer lama: cari di sini, data otomatis terisi. Customer baru: kosongkan, isi manual di bawah.</p></div><div class="grid grid-cols-2 gap-2"><input name="nama" type="text" placeholder="Nama owner" aria-label="Nama owner" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input name="wa" type="tel" placeholder="No. telp / WA" aria-label="No. telp / WA" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"></div><input name="alamat" type="text" placeholder="Alamat" aria-label="Alamat" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0">
 <div class="grid grid-cols-2 gap-2"><input name="tanggal" type="date" placeholder="Tanggal" aria-label="Tanggal" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><input name="jam" type="time" placeholder="Jam" aria-label="Jam" required class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"></div><select name="opsiAntar" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white w-full min-w-0"><option>Datang Langsung ke Toko</option><option>Antar-Jemput Petshop</option></select>
 <div id="listAnabul" class="grid gap-2"></div><button type="button" onclick="tambahAnabul()" class="border border-dashed border-brand-500 text-brand-600 rounded-xl py-2 text-sm font-semibold">+ Tambah anabul</button>
 <button class="bg-brand-500 text-white rounded-xl py-2 text-sm font-semibold">Simpan booking</button><button type="button" onclick="bkModal.classList.add('hidden')" class="text-sm text-gray-500">Batal</button></form></div>
@@ -1673,16 +1682,20 @@ const kosong=(t,n)=>`<tr><td colspan="${n}" class="p-4 text-center text-gray-400
 const wa=(no,pesan)=>{const l=splitNomor(no);if(!l.length)return '-';return l.map((n,i)=>{const d=waDigits(n);return `<a target="_blank" rel="noopener" class="text-emerald-600 font-semibold whitespace-nowrap" title="${esc(n)}" href="https://wa.me/${d}?text=${encodeURIComponent(pesan)}">Kirim WA${l.length>1?' '+(i+1)+' ('+esc(n)+')':''}</a>`;}).join('<br>');};
 
 const warna={'Menunggu Konfirmasi':'bg-amber-50 text-amber-600','Dikonfirmasi':'bg-blue-50 text-blue-600','Selesai':'bg-emerald-50 text-emerald-600','Batal':'bg-red-50 text-red-600'};
+// Menu booking yang sedang dibuka. Selain Klinik masuk ke Grooming, jadi tidak ada booking yang hilang.
+let bkDivisi='Grooming';
+const isKlinik=b=>String(b.Divisi||(globalData.layanan.find(l=>l.Nama_Layanan===b.Layanan)||{}).Divisi||'').trim().toLowerCase()==='klinik';
+const diMenu=b=>isKlinik(b)===(bkDivisi==='Klinik');
 function renderKalender(){
   const y=calBulan.getFullYear(), m=calBulan.getMonth();
   $('calTitle').textContent=calBulan.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
   let h=['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(d=>`<div class="text-gray-400">${d}</div>`).join('')+'<div></div>'.repeat(new Date(y,m,1).getDay());
   for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
-    const k=iso(new Date(y,m,d)), n=globalData.booking.filter(b=>tgl(b.Tanggal)===k&&b.Status!=='Batal').length;
+    const k=iso(new Date(y,m,d)), n=globalData.booking.filter(b=>diMenu(b)&&tgl(b.Tanggal)===k&&b.Status!=='Batal').length;
     h+=`<button onclick="calPilih='${k}';renderKalender()" aria-label="${k}, ${n} booking" class="h-9 rounded-lg flex flex-col items-center justify-center ${k===calPilih?'bg-brand-500 text-white':k===iso(new Date())?'bg-brand-100':'hover:bg-gray-100'}">${d}<span class="w-1.5 h-1.5 rounded-full ${n?(k===calPilih?'bg-white':'bg-brand-500'):''}"></span></button>`;
   }
   $('calGrid').innerHTML=h;
-  const list=globalData.booking.map((b,i)=>[b,i]).filter(([b])=>tgl(b.Tanggal)===calPilih).sort((a,b)=>String(a[0].Jam).localeCompare(String(b[0].Jam)));
+  const list=globalData.booking.map((b,i)=>[b,i]).filter(([b])=>diMenu(b)&&tgl(b.Tanggal)===calPilih).sort((a,b)=>String(a[0].Jam).localeCompare(String(b[0].Jam)));
   $('calDay').textContent=`${new Date(calPilih+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})} (${list.length} booking)`;
   $('calList').innerHTML=list.map(([b,i])=>`<div class="bg-white border border-gray-100 rounded-xl p-3 flex flex-wrap items-center gap-3"><button onclick="detailBooking(${i})" class="flex-1 min-w-[180px] text-left flex gap-3 text-sm"><b class="w-12 shrink-0">${esc(b.Jam||'-')}</b><span class="min-w-0"><b class="block">${esc(b.Nama_Hewan)} \u00b7 ${esc(b.Nama_Pemilik)}</b><span class="block text-gray-500">${esc(b.Layanan)}</span></span></button><div class="flex flex-wrap gap-1">${[['Menunggu Konfirmasi','Pending'],['Dikonfirmasi','Konfirmasi'],['Selesai','Selesai'],['Batal','Batal']].map(([v,t])=>`<button onclick="updateStatusBooking(globalData.booking[${i}].ID_Booking,'${v}')" ${b.Status===v?'disabled aria-pressed="true"':''} class="text-xs px-2.5 py-1 rounded-lg border ${b.Status===v?warna[v]+' border-current font-bold':'border-gray-200 text-gray-500 hover:bg-gray-50'}">${t}</button>`).join('')}<button onclick="editBooking(${i})" class="text-xs px-2.5 py-1 rounded-lg border border-brand-500 text-brand-600 font-semibold hover:bg-orange-50">Edit</button></div></div>`).join('')||'<p class="text-sm text-gray-400 bg-white rounded-xl p-4">Belum ada booking di tanggal ini.</p>';
 }
@@ -1851,7 +1864,7 @@ function badge(menu,n){
 function renderBadge(){
   const p=globalData.booking.filter(b=>b.Status==='Menunggu Konfirmasi'), hari=[iso(new Date()),iso(new Date(Date.now()+864e5))];
   const rd=dataReminder();
-  badge('booking',p.length); badge('reminder',p.filter(b=>hari.includes(tgl(b.Tanggal))).length+rd.ulang.length); badge('reminderpetshop',rd.petshop.length);
+  badge('booking',p.filter(b=>!isKlinik(b)).length); badge('bookingklinik',p.filter(isKlinik).length); badge('reminder',p.filter(b=>hari.includes(tgl(b.Tanggal))).length+rd.ulang.length); badge('reminderpetshop',rd.petshop.length);
 }
 const tglKey=v=>{const s=String(v||'');if(/Z$/.test(s)){const d=new Date(s);if(!isNaN(d))return new Date(d.getTime()+7*36e5).toISOString().slice(0,16).replace('T',' ');}const m=s.match(/\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?/);return m?m[0].replace('T',' '):s;};
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -1931,7 +1944,7 @@ function server(fn,args,ok){
 }
 function tambahAnabul(keepHapus){
   const el=$('tplAnabul').content.firstElementChild.cloneNode(true);
-  el.querySelector('[data-k="layanan"]').innerHTML='<option value="">Pilih layanan</option>'+globalData.layanan.filter(l=>l.Status==='Aktif').map(l=>`<option value="${esc(l.Nama_Layanan)}">${esc(l.Nama_Layanan)}</option>`).join('');
+  el.querySelector('[data-k="layanan"]').innerHTML='<option value="">Pilih layanan</option>'+globalData.layanan.filter(l=>l.Status==='Aktif'&&(String(l.Divisi||'').trim().toLowerCase()==='klinik')===(bkDivisi==='Klinik')).map(l=>`<option value="${esc(l.Nama_Layanan)}">${esc(l.Nama_Layanan)}</option>`).join('');
   if(!keepHapus&&!$('listAnabul').children.length)el.querySelector('.hapus').remove();
   $('listAnabul').appendChild(el);
 }
@@ -1954,7 +1967,7 @@ function simpanEditBooking(e){
   ubahBookingOptimis(b.ID_Booking,'Layanan',v,'updateBookingLayanan');
 }
 let bkCust=[];
-function bukaBooking(){$('bkForm').reset();$('bkForm').elements.tanggal.value=calPilih;$('listAnabul').innerHTML='';tambahAnabul();bkCust=bangunCust();$('bkHasil').classList.add('hidden');$('bkModal').classList.remove('hidden');}
+function bukaBooking(){$('bkJenis').textContent=bkDivisi.toLowerCase();$('bkForm').reset();$('bkForm').elements.tanggal.value=calPilih;$('listAnabul').innerHTML='';tambahAnabul();bkCust=bangunCust();$('bkHasil').classList.add('hidden');$('bkModal').classList.remove('hidden');}
 function cariCustBooking(){
   const q=$('bkCari').value.trim().toLowerCase(), box=$('bkHasil');
   if(!q){box.classList.add('hidden');return;}
